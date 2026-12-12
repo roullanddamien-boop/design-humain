@@ -1,0 +1,145 @@
+// API Design Humain — Cloudflare Pages Functions + D1
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type'
+};
+const json = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...extra } });
+
+const hex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const unhex = (s) => new Uint8Array(s.match(/.{2}/g).map(h => parseInt(h, 16)));
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unhex(salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+  return hex(bits);
+}
+const newSalt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+const newToken = () => hex(crypto.getRandomValues(new Uint8Array(24)));
+
+function cookie(token, maxAge = 60 * 60 * 24 * 30) {
+  return `dh_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+}
+function readCookie(req, name) {
+  const c = req.headers.get('Cookie') || '';
+  const m = c.match(new RegExp('(?:^|; )' + name + '=([^;]+)'));
+  return m ? m[1] : null;
+}
+async function currentUser(req, env) {
+  const token = readCookie(req, 'dh_session');
+  if (!token) return null;
+  const row = await env.DB.prepare(
+    'SELECT u.id, u.email, u.plan, u.trial_ends, u.widget_key FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?'
+  ).bind(token, Date.now()).first();
+  return row || null;
+}
+const publicUser = (u) => ({ id: u.id, email: u.email, plan: u.plan, trial_ends: u.trial_ends, widget_key: u.widget_key });
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/?/, '');
+  const method = request.method.toUpperCase();
+  if (method === 'OPTIONS') return new Response(null, { headers: CORS });
+
+  try {
+    // ---- public: capture d'un lead depuis le widget
+    if (path === 'lead' && method === 'POST') {
+      const body = await request.json();
+      if (!body || !body.key || !body.email) return json({ error: 'Champs manquants' }, 400);
+      if (!body.consent) return json({ error: 'Consentement requis' }, 400);
+      const owner = await env.DB.prepare('SELECT id FROM users WHERE widget_key = ?').bind(body.key).first();
+      if (!owner) return json({ error: 'Widget inconnu' }, 404);
+      const email = String(body.email).trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'E-mail invalide' }, 400);
+      await env.DB.prepare(
+        'INSERT INTO leads (user_id, email, name, birth_date, birth_time, tz, place, card_json, consent_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)'
+      ).bind(owner.id, email, body.name || null, body.birth_date || null, body.birth_time || null, body.tz || null, body.place || null,
+        JSON.stringify(body.card || null), Date.now(), Date.now()).run();
+      return json({ ok: true });
+    }
+
+    // ---- auth
+    if (path === 'signup' && method === 'POST') {
+      const { email, password } = await request.json();
+      const mail = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: 'E-mail invalide' }, 400);
+      if (!password || String(password).length < 8) return json({ error: 'Mot de passe : 8 caractères minimum' }, 400);
+      const exists = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(mail).first();
+      if (exists) return json({ error: 'Ce compte existe déjà' }, 409);
+      const salt = newSalt();
+      const pass = await hashPassword(String(password), salt);
+      const widgetKey = newToken().slice(0, 20);
+      const now = Date.now();
+      const trialEnds = now + 3 * 24 * 3600 * 1000;
+      const res = await env.DB.prepare(
+        'INSERT INTO users (email, salt, pass_hash, plan, trial_ends, widget_key, created_at) VALUES (?,?,?,?,?,?,?)'
+      ).bind(mail, salt, pass, 'trial', trialEnds, widgetKey, now).run();
+      const userId = res.meta.last_row_id;
+      const token = newToken();
+      await env.DB.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?,?,?)').bind(token, userId, now + 30 * 24 * 3600 * 1000).run();
+      return json({ ok: true, user: { id: userId, email: mail, plan: 'trial', trial_ends: trialEnds, widget_key: widgetKey } }, 200, { 'Set-Cookie': cookie(token) });
+    }
+
+    if (path === 'login' && method === 'POST') {
+      const { email, password } = await request.json();
+      const mail = String(email || '').trim().toLowerCase();
+      const u = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(mail).first();
+      if (!u) return json({ error: 'Identifiants invalides' }, 401);
+      const pass = await hashPassword(String(password || ''), u.salt);
+      if (pass !== u.pass_hash) return json({ error: 'Identifiants invalides' }, 401);
+      const token = newToken();
+      const now = Date.now();
+      await env.DB.prepare('INSERT INTO sessions (token, user_id, expires) VALUES (?,?,?)').bind(token, u.id, now + 30 * 24 * 3600 * 1000).run();
+      return json({ ok: true, user: publicUser(u) }, 200, { 'Set-Cookie': cookie(token) });
+    }
+
+    if (path === 'logout' && method === 'POST') {
+      const token = readCookie(request, 'dh_session');
+      if (token) await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run();
+      return json({ ok: true }, 200, { 'Set-Cookie': 'dh_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' });
+    }
+
+    if (path === 'me' && method === 'GET') {
+      const u = await currentUser(request, env);
+      return u ? json({ user: publicUser(u) }) : json({ user: null }, 401);
+    }
+
+    // tout le reste exige un compte
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Connexion requise' }, 401);
+
+    if (path === 'cards' && method === 'GET') {
+      const rows = await env.DB.prepare('SELECT id, name, birth_date, birth_time, tz, place, data_json, created_at FROM cards WHERE user_id = ? ORDER BY created_at DESC').bind(user.id).all();
+      return json({ cards: rows.results || [] });
+    }
+    if (path === 'cards' && method === 'POST') {
+      const b = await request.json();
+      if (!b || !b.name || !b.data) return json({ error: 'Nom et carte requis' }, 400);
+      const res = await env.DB.prepare(
+        'INSERT INTO cards (user_id, name, birth_date, birth_time, tz, place, data_json, created_at) VALUES (?,?,?,?,?,?,?,?)'
+      ).bind(user.id, b.name, b.birth_date || null, b.birth_time || null, b.tz || null, b.place || null, JSON.stringify(b.data), Date.now()).run();
+      return json({ ok: true, id: res.meta.last_row_id });
+    }
+    if (path === 'cards' && method === 'DELETE') {
+      const id = Number(url.searchParams.get('id'));
+      if (!id) return json({ error: 'Identifiant manquant' }, 400);
+      await env.DB.prepare('DELETE FROM cards WHERE id = ? AND user_id = ?').bind(id, user.id).run();
+      return json({ ok: true });
+    }
+    if (path === 'leads' && method === 'GET') {
+      const rows = await env.DB.prepare('SELECT id, email, name, birth_date, place, created_at FROM leads WHERE user_id = ? ORDER BY created_at DESC LIMIT 200').bind(user.id).all();
+      return json({ leads: rows.results || [] });
+    }
+    if (path === 'widget-key' && method === 'POST') {
+      const k = newToken().slice(0, 20);
+      await env.DB.prepare('UPDATE users SET widget_key = ? WHERE id = ?').bind(k, user.id).run();
+      return json({ ok: true, widget_key: k });
+    }
+
+    return json({ error: 'Route inconnue' }, 404);
+  } catch (e) {
+    return json({ error: 'Erreur serveur', detail: String(e && e.message || e) }, 500);
+  }
+}
