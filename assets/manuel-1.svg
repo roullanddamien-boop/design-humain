@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="877" viewBox="0 0 620 877">
+<rect width="620" height="877" fill="#16295C"/>
+<circle cx="500" cy="120" r="150" fill="#C6A15B" opacity="0.12"/>
+<text x="60" y="120" font-family="Georgia" font-size="13" letter-spacing="4" fill="#C6A15B">DESIGN HUMAIN</text>
+<text x="60" y="300" font-family="Georgia" font-size="52" fill="#FFFFFF">Camille,</text>
+<text x="60" y="360" font-family="Georgia" font-size="52" fill="#FFFFFF">ton Design</text>
+<text x="60" y="420" font-family="Georgia" font-size="52" fill="#E8D3A9">Humain</text>
+<line x1="60" y1="470" x2="200" y2="470" stroke="#C6A15B" stroke-width="2"/>
+<text x="60" y="520" font-family="Helvetica" font-size="16" fill="#C9D2E8">Manuel business personnalisé</text>
+<text x="60" y="780" font-family="Georgia" font-size="20" fill="#FFFFFF">Damien Roulland</text>
+<text x="60" y="808" font-family="Helvetica" font-size="12" fill="#8FA0C6">Préparé pour Camille Martin</text>
+</svg>
