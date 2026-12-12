@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcule ta carte Design Humain</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--marine:#16295C;--or:#C6A15B;--creme:#FAF6EE;--line:#E6DCC9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:#181B26;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14.5px}
+.box{padding:18px}
+h1{font-family:'Fraunces',Georgia,serif;font-size:21px;margin:0 0 4px;letter-spacing:-.3px}
+p.sub{margin:0 0 14px;color:#6C7180;font-size:12.8px}
+label{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#9A7B3E;margin:10px 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:var(--marine);color:#fff;font-weight:700;font-size:14.5px;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+.res{margin-top:14px;display:none}
+.res svg{width:100%;height:auto;border-radius:10px;background:#fff}
+.msg{font-size:12.5px;margin-top:10px;color:#B23A2E}
+.ok{color:#2F7A4F}
+.consent{display:flex;gap:8px;align-items:flex-start;margin-top:10px}
+.consent input{width:16px;height:16px;margin-top:2px}
+.consent span{font-size:11.4px;color:#6C7180;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Ta carte Design Humain</h1>
+  <p class="sub">Calculée au degré près, gratuitement.</p>
+  <form id="f">
+    <label for="nom">Prénom</label><input id="nom" required placeholder="Camille">
+    <label for="date">Date de naissance</label><input id="date" type="date" required>
+    <label for="heure">Heure de naissance</label><input id="heure" type="time" required>
+    <label for="lieu">Lieu de naissance</label><input id="lieu" placeholder="Nîmes, France">
+    <label for="tz">Fuseau horaire</label>
+    <select id="tz"><option>Europe/Paris</option><option>Europe/London</option><option>Europe/Brussels</option><option>Europe/Zurich</option><option>Africa/Casablanca</option><option>America/New_York</option><option>America/Los_Angeles</option><option>Asia/Dubai</option></select>
+    <button type="submit" id="btn">Calculer ma carte</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <div class="res" id="res">
+    <div id="render"></div>
+    <label for="email" style="margin-top:14px">Ton e-mail pour recevoir ton manuel</label>
+    <input id="email" type="email" placeholder="camille@exemple.fr">
+    <div class="consent"><input type="checkbox" id="consent"><span>J'accepte de recevoir mon manuel et les informations de Damien Roulland. Je peux me désinscrire à tout moment.</span></div>
+    <button id="send">Recevoir mon manuel</button>
+    <div class="msg" id="msg2"></div>
+  </div>
+</div>
+<script type="module">
+import {chart, svgCard} from './chart.mjs';
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search);
+const key = q.get('key') || '';
+let card = null, name = '';
+function tzOff(y,m,d,h,mi,tz){
+  const guess = Date.UTC(y,m-1,d,h,mi);
+  const dtf = new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const p={}; for(const x of dtf.formatToParts(new Date(guess))) if(x.type!=='literal') p[x.type]=x.value;
+  return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)-guess)/60000;
+}
+$('#f').addEventListener('submit', e => {
+  e.preventDefault(); $('#msg').textContent = '';
+  try{
+    name = $('#nom').value.trim();
+    const [y,m,d] = $('#date').value.split('-').map(Number);
+    const [h,mi] = $('#heure').value.split(':').map(Number);
+    const tz = $('#tz').value;
+    const off = tzOff(y,m,d,h,mi,tz);
+    card = chart({date:[y,m,d], hourUTC:h+mi/60-off/60, label:name});
+    $('#render').innerHTML = svgCard(card, {sub:`${$('#date').value} · ${$('#heure').value} · ${tz}`});
+    $('#res').style.display = 'block';
+    $('#res').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }catch(ex){ $('#msg').textContent = 'Calcul impossible : ' + ex.message; }
+});
+$('#send').addEventListener('click', async () => {
+  $('#msg2').textContent = '';
+  if(!$('#email').value.trim()){ $('#msg2').textContent = 'Indique ton e-mail.'; return; }
+  if(!$('#consent').checked){ $('#msg2').textContent = 'Coche la case pour recevoir ton manuel.'; return; }
+  $('#send').disabled = true;
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      key, email: $('#email').value.trim(), name: $('#nom').value.trim(), consent: true,
+      birth_date: $('#date').value, birth_time: $('#heure').value, tz: $('#tz').value,
+      place: $('#lieu').value.trim(), card
+    })});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || 'Envoi impossible');
+    $('#msg2').className = 'msg ok'; $('#msg2').textContent = 'C’est noté. Tu recevras ton manuel par e-mail.';
+  }catch(ex){ $('#msg2').className = 'msg'; $('#msg2').textContent = ex.message; $('#send').disabled = false; }
+});
+</script>
+</body>
+</html>
