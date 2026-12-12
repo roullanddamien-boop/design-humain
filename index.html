@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damien Roulland — Ton Design Humain appliqué au business</title>
+<meta name="description" content="Carte Design Humain calculée au degré près, 26 activations, variables et croix, puis un manuel business écrit pour ta configuration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marine:#16295C; --marine-2:#0F1D44; --or:#C6A15B; --or-clair:#E8D3A9;
+  --creme:#FAF6EE; --creme-2:#F3EADA; --ink:#181B26; --muted:#6C7180; --line:#E6DCC9;
+  --r:20px; --shadow:0 22px 50px rgba(22,41,92,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--creme);color:var(--ink);
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces','Georgia',serif;font-weight:600;letter-spacing:-.6px;line-height:1.12;margin:0}
+h1{font-size:clamp(34px,5vw,58px)}
+h2{font-size:clamp(27px,3.4vw,40px)}
+h3{font-size:20px;letter-spacing:-.2px}
+p{margin:0 0 14px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;font-weight:700;color:var(--or);margin:0 0 14px}
+.lead{font-size:18px;color:#3C4256;max-width:56ch}
+.muted{color:var(--muted)}
+section{padding:84px 0}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:999px;
+  font-weight:600;font-size:15.5px;text-decoration:none;border:1px solid transparent;cursor:pointer;
+  transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-main{background:var(--marine);color:#fff}
+.btn-main:hover{background:var(--marine-2)}
+.btn-or{background:var(--or);color:#1B1508}
+.btn-ghost{background:transparent;color:var(--marine);border-color:rgba(22,41,92,.25)}
+.btn-ghost:hover{background:rgba(22,41,92,.05)}
+
+/* nav */
+header{position:sticky;top:0;z-index:50;background:rgba(250,246,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.2px;text-decoration:none}
+.brand .mark{width:34px;height:34px;border-radius:50%;background:var(--marine);color:var(--or);
+  display:grid;place-items:center;font-family:'Fraunces',serif;font-size:15px}
+.nav-links{display:flex;gap:26px;font-size:14.5px}
+.nav-links a{text-decoration:none;color:#3C4256}
+.nav-links a:hover{color:var(--marine)}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* hero */
+.hero{padding:70px 0 30px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:34px}}
+.hero h1 em{font-style:normal;color:var(--marine);position:relative}
+.hero .flag{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;font-size:12.5px;color:#3C4256;margin-bottom:20px}
+.dot{width:7px;height:7px;border-radius:50%;background:#3FA26B}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
+.reassure{font-size:13px;color:var(--muted)}
+.hero-visual{position:relative}
+.hero-visual .frame{background:#fff;border-radius:26px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.hero-visual img{display:block;width:100%;height:auto;border-radius:16px}
+.hero-badge{position:absolute;bottom:-16px;left:-14px;background:var(--marine);color:#fff;border-radius:14px;
+  padding:12px 16px;font-size:12.5px;line-height:1.35;box-shadow:0 14px 30px rgba(22,41,92,.25)}
+.hero-badge b{display:block;font-family:'Fraunces',serif;font-size:15px;color:var(--or-clair);font-weight:600}
+
+/* bandeau */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0;background:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.stats-grid b{display:block;font-family:'Fraunces',serif;font-size:23px;color:var(--marine)}
+.stats-grid span{font-size:12.5px;color:var(--muted);letter-spacing:.2px}
+@media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr);gap:22px}}
+
+/* avant / apres */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:38px}
+@media(max-width:820px){.ba{grid-template-columns:1fr}}
+.ba-col{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.ba-col h3{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:18px}
+.ba-col ul{list-style:none;margin:0;padding:0}
+.ba-col li{display:flex;gap:11px;padding:11px 0;border-top:1px solid #F0E8D9;font-size:15px;color:#3A3F52}
+.ba-col li:first-child{border-top:0}
+.tag{flex:0 0 20px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+.tag.no{background:#F6E3E0;color:#B23A2E}
+.tag.yes{background:#E4F1E8;color:#2F7A4F}
+.ba-col.after{background:var(--marine);color:#fff;border-color:var(--marine)}
+.ba-col.after h3{color:#fff}
+.ba-col.after li{border-color:rgba(255,255,255,.12);color:#E6E9F2}
+.ba-col.after .tag.yes{background:rgba(198,161,91,.2);color:var(--or-clair)}
+
+/* features */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+.feat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:0 8px 24px rgba(22,41,92,.04)}
+.feat .ico{width:42px;height:42px;border-radius:12px;background:var(--creme-2);color:var(--marine);display:grid;place-items:center;font-size:19px;margin-bottom:16px}
+.feat h3{margin-bottom:8px}
+.feat p{font-size:14.6px;color:#4A4F63;margin:0}
+
+/* manuel */
+.manuel{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.manuel-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+@media(max-width:900px){.manuel-grid{grid-template-columns:1fr;gap:32px}}
+.steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 22px 52px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;
+  background:var(--creme-2);color:var(--marine);font-family:'Fraunces',serif;font-weight:600;display:grid;place-items:center;font-size:15px}
+.steps b{display:block;font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin-bottom:3px}
+.steps span{font-size:14.6px;color:#4A4F63}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pages img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 26px rgba(22,41,92,.10);background:#fff}
+.pages img:first-child{transform:translateY(-14px)}
+
+/* public */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:38px}
+@media(max-width:900px){.who{grid-template-columns:1fr}}
+.who-card{border-radius:var(--r);padding:26px;background:var(--creme-2);border:1px solid #EADFC9}
+.who-card h3{font-size:17.5px;margin-bottom:6px}
+.who-card p{font-size:14.4px;margin:0;color:#4A4F63}
+
+/* calculateur */
+.calc{background:linear-gradient(165deg,#F6ECD9 0%,#FAF6EE 55%,#F1E6D1 100%)}
+.calc-card{background:#FFFDF9;border-radius:26px;padding:32px;box-shadow:var(--shadow);border:1px solid #EFE4D1;margin-top:34px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;align-items:end}
+label{display:block;font-size:10.5px;letter-spacing:1.7px;font-weight:700;color:#9A7B3E;margin-bottom:7px;text-transform:uppercase}
+input,select{width:100%;padding:12px 13px;border:1px solid #E7DCCB;border-radius:11px;background:#fff;font-size:15px;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid #F0D9AE;border-color:var(--or)}
+form button{grid-column:1/-1;margin-top:8px;padding:15px;border:0;border-radius:12px;background:var(--marine);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+form button:hover{background:var(--marine-2)}
+.hint{font-size:12.6px;color:var(--muted);margin-top:14px;line-height:1.55}
+.err{color:#B23A2E;font-size:14px;margin-top:12px}
+.out{margin-top:28px;display:none}
+.out svg{width:100%;height:auto;border-radius:16px;box-shadow:0 14px 34px rgba(22,41,92,.13);background:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.tools button{padding:11px 18px;border-radius:999px;background:#fff;border:1px solid #E2D6BF;color:var(--marine);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit}
+.tools button:hover{background:#FBF5E9}
+
+/* about */
+.about{background:var(--marine);color:#fff}
+.about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:center}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:26px}}
+.about h2{color:#fff}
+.about p{color:#DFE3EE}
+.about .sig{font-family:'Fraunces',serif;font-size:18px;color:var(--or-clair);margin-top:18px}
+.portrait{aspect-ratio:4/5;border-radius:22px;background:linear-gradient(160deg,rgba(198,161,91,.35),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-family:'Fraunces',serif;font-size:64px;color:var(--or-clair)}
+
+/* faq */
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:12px}
+details+details{margin-top:0}
+summary{cursor:pointer;font-weight:600;font-size:15.6px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';color:var(--or);font-size:20px;line-height:1}
+details[open] summary:after{content:'−'}
+details p{margin:12px 0 0;font-size:14.8px;color:#4A4F63}
+
+/* footer */
+footer{background:#0E1834;color:#B9C0D2;padding:54px 0 34px;font-size:13.4px}
+footer a{color:#DDE2EF;text-decoration:none}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:34px}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr}}
+footer h4{color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0 0 12px}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{padding:4px 0}
+.legal{margin-top:34px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12);font-size:12.4px;color:#8C94A9;line-height:1.7}
+@media print{
+  header,.cta-row,.tools,.hint,.err,nav,footer,section:not(.calc){display:none!important}
+  .calc{background:#fff!important;padding:0}
+  .calc-card{box-shadow:none;border:0;padding:0}
+  form{display:none!important}
+  .out svg{width:210mm!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><span class="mark">DR</span> Damien Roulland<span class="muted" style="font-weight:500;font-size:13px"> · Design Humain</span></a>
+      <div class="nav-links">
+        <a href="#methode">La méthode</a>
+        <a href="#manuel">Le manuel</a>
+        <a href="#carte">Calculer une carte</a>
+        <a href="#faq">Questions</a>
+      </div>
+      <a class="btn btn-main" href="#carte" style="padding:11px 20px">Calculer ma carte</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="flag"><span class="dot"></span> Calcul local, sans compte, sans données envoyées</div>
+      <h1>Ton Design Humain, <em>appliqué à ton business.</em></h1>
+      <p class="lead" style="margin-top:18px">La carte exacte, au degré près : 26 activations, neuf centres, variables et croix. Puis un manuel business écrit pour ta configuration, pas un PDF générique.</p>
+      <div class="cta-row">
+        <a class="btn btn-main" href="#carte">Calculer ma carte gratuitement</a>
+        <a class="btn btn-ghost" href="#manuel">Voir à quoi ressemble le manuel</a>
+      </div>
+      <div class="reassure">Éphémérides JPL · roue des 64 portes · export SVG, PNG et impression A4</div>
+    </div>
+    <div class="hero-visual">
+      <div class="frame"><img src="assets/carte-damien.svg" alt="Carte Design Humain de Damien Roulland"></div>
+      <div class="hero-badge"><b>26 activations</b>personnalité et design, porte et ligne</div>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap stats-grid">
+    <div><b>3 s</b><span>Carte calculée</span></div>
+    <div><b>64</b><span>Portes, 6 lignes, couleurs et tons</span></div>
+    <div><b>9</b><span>Centres et 36 canaux</span></div>
+    <div><b>A4</b><span>Manuel prêt à imprimer</span></div>
+  </div>
+</div>
+
+<section id="methode">
+  <div class="wrap">
+    <p class="eyebrow">Avant / après</p>
+    <h2>Ce que change une carte juste,<br>et une lecture qui parle business.</h2>
+    <div class="ba">
+      <div class="ba-col">
+        <h3>Sans outil</h3>
+        <ul>
+          <li><span class="tag no">✕</span> Trois sites ouverts pour une seule carte</li>
+          <li><span class="tag no">✕</span> Des captures collées dans un PDF bricolé</li>
+          <li><span class="tag no">✕</span> Des heures sur Canva pour chaque client</li>
+          <li><span class="tag no">✕</span> Une lecture théorique, loin des décisions à prendre</li>
+          <li><span class="tag no">✕</span> Aucune trace de tes cartes, aucun suivi</li>
+        </ul>
+      </div>
+      <div class="ba-col after">
+        <h3>Avec ce moteur</h3>
+        <ul>
+          <li><span class="tag yes">✓</span> Une carte exacte, en quelques secondes</li>
+          <li><span class="tag yes">✓</span> Un manuel mis en page, à ton nom</li>
+          <li><span class="tag yes">✓</span> Un export propre : SVG, PNG 300 dpi, A4</li>
+          <li><span class="tag yes">✓</span> Une lecture reliée à ton positionnement, tes offres, tes clients</li>
+          <li><span class="tag yes">✓</span> Le même rendu pour chaque personne accompagnée</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Ce que fait le moteur</p>
+    <h2>Quatre choses, faites proprement.</h2>
+    <div class="grid3">
+      <div class="feat">
+        <div class="ico">◎</div>
+        <h3>Le calcul exact</h3>
+        <p>Positions planétaires par éphémérides JPL, roue des 64 portes, lignes, couleurs et tons. Personnalité et design, à la seconde de naissance.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">◈</div>
+        <h3>La carte complète</h3>
+        <p>Neuf centres, trente-six canaux, croix, profil, autorité, définition, et le tableau des 26 activations. Rien n'est approximé.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">▤</div>
+        <h3>Le manuel business</h3>
+        <p>Type, stratégie, autorité, centres, canaux et portes, traduits en décisions concrètes : offres, prix, rythme, associés, visibilité.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">↓</div>
+        <h3>L'export</h3>
+        <p>SVG vectoriel, PNG haute résolution pour les réseaux, impression A4. La même carte partout, sans retouche.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">✎</div>
+        <h3>Ta charte</h3>
+        <p>Marine, or et crème, titres Fraunces, texte Plus Jakarta Sans. Le document ressemble à ton positionnement, pas à un modèle.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">⚑</div>
+        <h3>Zéro dépendance</h3>
+        <p>Tout se calcule dans le navigateur. Aucun compte à créer, aucune donnée de naissance stockée sur un serveur.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="manuel" id="manuel">
+  <div class="wrap manuel-grid">
+    <div>
+      <p class="eyebrow">Le manuel</p>
+      <h2>Sa carte, ton manuel.<br>En trois étapes.</h2>
+      <ol class="steps">
+        <li><b>Tu saisis la naissance</b><span>Date, heure locale et lieu. Le fuseau se déduit du lieu, l'heure d'été est prise en compte.</span></li>
+        <li><b>Le moteur calcule</b><span>Positions exactes, portes et lignes, centres définis, canaux, croix et variables.</span></li>
+        <li><b>Le manuel est assemblé</b><span>Les chapitres qui correspondent à la configuration sont retenus, puis mis en page avec ta charte et ton nom.</span></li>
+      </ol>
+      <a class="btn btn-or" style="margin-top:6px" href="#carte">Tester avec une date de naissance</a>
+    </div>
+    <div class="pages">
+      <img src="assets/manuel-1.svg" alt="Page de couverture du manuel business">
+      <img src="assets/manuel-2.svg" alt="Page intérieure du manuel business">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Pour qui</p>
+    <h2>Trois usages, la même exigence.</h2>
+    <div class="who">
+      <div class="who-card">
+        <h3>Entrepreneur</h3>
+        <p>Comprendre comment tu décides, où tu t'épuises, et quel type d'offre tient dans ton énergie.</p>
+      </div>
+      <div class="who-card">
+        <h3>Coach ou consultant</h3>
+        <p>Un support de séance solide, une carte lisible, un manuel que le client garde et relit.</p>
+      </div>
+      <div class="who-card">
+        <h3>Praticien Design Humain</h3>
+        <p>Le calcul et la mise en page pris en charge, pour garder ton temps sur la lecture et l'accompagnement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="carte">
+  <div class="wrap">
+    <p class="eyebrow">Le calculateur</p>
+    <h2>Ta carte, maintenant.</h2>
+    <p class="lead" style="margin-top:12px">Renseigne la date, l'heure locale et le lieu de naissance. Si le lieu est reconnu, le fuseau horaire se remplit tout seul.</p>
+    <div class="calc-card">
+      <form id="f">
+        <div><label for="nom">Prénom et nom</label><input id="nom" placeholder="Camille Martin" required></div>
+        <div><label for="date">Date de naissance</label><input id="date" type="date" required></div>
+        <div><label for="heure">Heure locale</label><input id="heure" type="time" required></div>
+        <div><label for="lieu">Lieu de naissance</label><input id="lieu" placeholder="Nîmes, France" autocomplete="off"></div>
+        <div><label for="tz">Fuseau horaire</label>
+          <select id="tz">
+            <option value="Europe/Paris" selected>Europe/Paris</option>
+            <option value="Europe/London">Europe/London</option>
+            <option value="Europe/Lisbon">Europe/Lisbon</option>
+            <option value="Europe/Brussels">Europe/Brussels</option>
+            <option value="Europe/Madrid">Europe/Madrid</option>
+            <option value="Europe/Rome">Europe/Rome</option>
+            <option value="Europe/Zurich">Europe/Zurich</option>
+            <option value="Africa/Casablanca">Africa/Casablanca</option>
+            <option value="America/New_York">America/New_York</option>
+            <option value="America/Los_Angeles">America/Los_Angeles</option>
+            <option value="Asia/Dubai">Asia/Dubai</option>
+          </select>
+        </div>
+        <button type="submit">Calculer la carte</button>
+      </form>
+      <div class="err" id="err"></div>
+      <div class="hint">L'heure doit être celle de la naissance, heure locale du lieu. Un écart de quelques minutes ne change la carte que si une porte est en limite.</div>
+      <div class="out" id="out">
+        <div id="render"></div>
+        <div class="tools">
+          <button id="dl">Télécharger en SVG</button>
+          <button id="png">Télécharger en PNG</button>
+          <button id="print">Imprimer en A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap about-grid">
+    <div class="portrait">DR</div>
+    <div>
+      <p class="eyebrow">Derrière le moteur</p>
+      <h2>Damien Roulland</h2>
+      <p style="margin-top:16px">J'accompagne des entrepreneurs sur ce qui bloque vraiment : la décision, le prix, la fatigue, la place qu'ils prennent. Le Design Humain est devenu mon langage pour rendre tout ça lisible, à condition de le traduire en actes et pas en jargon.</p>
+      <p>Ce moteur est né de là : arrêter de recalculer à la main, arrêter de bricoler des PDF, et donner à chaque personne une carte juste et un document qu'elle peut utiliser le lendemain.</p>
+      <p class="sig">Damien Roulland · Design Humain & business</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:840px">
+    <p class="eyebrow">Questions fréquentes</p>
+    <h2 style="margin-bottom:30px">Ce qu'on me demande avant.</h2>
+    <details open><summary>La carte est-elle vraiment exacte ?</summary><p>Le calcul utilise les éléments orbitaux JPL pour les planètes, la roue des 64 portes et le décalage vers le design 88° plus tôt. Ce sont les mêmes bases astronomiques que les logiciels professionnels ; les écarts possibles viennent de l'heure de naissance, pas du calcul.</p></details>
+    <details><summary>Et si je ne connais pas l'heure exacte ?</summary><p>Une heure approximative donne une carte approximative : les portes proches d'une limite peuvent basculer, et la croix changer. Dans ce cas, on travaille sur ce qui est stable et on le dit clairement.</p></details>
+    <details><summary>Mes données sont-elles conservées ?</summary><p>Non. Le calcul se fait dans ton navigateur. Aucune date, aucun nom, aucun lieu n'est envoyé à un serveur ni conservé.</p></details>
+    <details><summary>Le manuel est-il personnalisable ?</summary><p>Oui : ta charte, ton nom, les chapitres que tu veux garder, et le niveau de détail. Le texte est écrit pour la configuration de la personne, pas copié d'un modèle.</p></details>
+    <details><summary>Puis-je l'utiliser avec mes clients ?</summary><p>Oui, c'est prévu pour ça. La carte et le manuel sortent à ton nom, prêts à être remis en séance.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>Damien Roulland</h4>
+        <p>Design Humain appliqué au business.<br>Carte exacte, manuel personnalisé, lecture concrète.</p>
+        <p><a href="#carte">Calculer une carte</a></p>
+      </div>
+      <div>
+        <h4>Le site</h4>
+        <ul>
+          <li><a href="#methode">La méthode</a></li>
+          <li><a href="#manuel">Le manuel</a></li>
+          <li><a href="#carte">Le calculateur</a></li>
+          <li><a href="#faq">Questions fréquentes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Informations légales</h4>
+        <ul>
+          <li>Damien Roulland, entrepreneur individuel</li>
+          <li>SIRET 52030536800075</li>
+          <li>TVA non applicable, art. 293 B du CGI</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p><strong style="color:#DDE2EF">Droit de rétractation.</strong> Conformément aux articles L221-18 et suivants du code de la consommation, tu disposes d'un délai de quatorze jours à compter de la conclusion du contrat pour exercer ton droit de rétractation, sans avoir à motiver ta décision ni à payer de pénalité. Pour l'exercer, écris à l'adresse de contact du site en indiquant ton nom, la date de commande et la prestation concernée. Le remboursement intervient dans les quatorze jours suivant la réception de la demande, par le même moyen de paiement que celui utilisé lors de la commande.</p>
+      <p style="margin-top:14px">Les contenus, textes et documents de ce site sont la propriété de Damien Roulland. Toute reproduction sans autorisation est interdite. Ce site ne constitue pas un avis médical.</p>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+import {chart, svgCard} from './chart.mjs';
+
+function tzOffsetMinutes(y,m,d,h,mi,timeZone){
+  const guess = Date.UTC(y,m-1,d,h,mi);
+  const dtf = new Intl.DateTimeFormat('en-US',{timeZone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const p={};
+  for(const part of dtf.formatToParts(new Date(guess))) if(part.type!=='literal') p[part.type]=part.value;
+  const asTz = Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+  return (asTz-guess)/60000;
+}
+async function fuseauDuLieu(q){
+  try{
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+    const j = await r.json();
+    if(!Array.isArray(j)||!j.length) return null;
+    const {lat,lon} = j[0];
+    const m = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=auto&forecast_days=1');
+    const t = await m.json();
+    return (t&&t.timezone)?t.timezone:null;
+  }catch(e){ return null; }
+}
+const f=document.getElementById('f'), err=document.getElementById('err'), out=document.getElementById('out'), render=document.getElementById('render');
+let currentSvg='', currentName='carte';
+f.addEventListener('submit', async (e)=>{
+  e.preventDefault(); err.textContent='';
+  try{
+    const nom=document.getElementById('nom').value.trim()||'Carte';
+    const [y,m,d]=document.getElementById('date').value.split('-').map(Number);
+    const [h,mi]=document.getElementById('heure').value.split(':').map(Number);
+    const lieu=document.getElementById('lieu').value.trim();
+    if(lieu){
+      const tz=await fuseauDuLieu(lieu);
+      if(tz){
+        const sel=document.getElementById('tz');
+        let opt=Array.from(sel.options).find(o=>o.value===tz);
+        if(!opt){opt=document.createElement('option');opt.value=tz;opt.textContent=tz;sel.appendChild(opt);}
+        sel.value=tz;
+      }
+    }
+    const tz=document.getElementById('tz').value;
+    const off=tzOffsetMinutes(y,m,d,h,mi,tz);
+    const hourUTC=h+mi/60-off/60;
+    const c=chart({date:[y,m,d],hourUTC,label:nom});
+    const sub=`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y} · ${String(h).padStart(2,'0')} h ${String(mi).padStart(2,'0')} · ${tz.replace('_',' ')}`;
+    currentSvg=svgCard(c,{sub});
+    currentName=nom.replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase()||'carte';
+    render.innerHTML=currentSvg;
+    out.style.display='block';
+    out.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(ex){ err.textContent='Calcul impossible : '+ex.message; }
+});
+document.getElementById('dl').addEventListener('click',()=>{
+  if(!currentSvg)return;
+  const blob=new Blob([currentSvg],{type:'image/svg+xml'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=currentName+'-design-humain.svg'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('png').addEventListener('click',()=>{
+  if(!currentSvg)return;
+  const img=new Image();
+  const url=URL.createObjectURL(new Blob([currentSvg],{type:'image/svg+xml;charset=utf-8'}));
+  img.onload=()=>{
+    const w=img.naturalWidth||1200,h=img.naturalHeight||1700;
+    const scale=Math.max(2,Math.round((2480/w)*100)/100);
+    const cv=document.createElement('canvas'); cv.width=w*scale; cv.height=h*scale;
+    const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(img,0,0,cv.width,cv.height);
+    cv.toBlob((b)=>{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+      a.download=currentName+'-design-humain.png'; a.click(); URL.revokeObjectURL(a.href);
+    },'image/png');
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{alert("Export PNG impossible, utilise le SVG.");URL.revokeObjectURL(url);};
+  img.src=url;
+});
+document.getElementById('print').addEventListener('click',()=>{ if(currentSvg) window.print(); });
+</script>
+</body>
+</html>
