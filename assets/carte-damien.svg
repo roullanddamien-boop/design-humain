@@ -14,8 +14,8 @@
 <rect x="28" y="28" width="944" height="1348" rx="22" fill="#FFFDF9"/>
 <rect x="28" y="28" width="944" height="9" rx="4" fill="#ED7D31"/>
 <text x="72" y="112" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="bold" fill="#ED7D31" opacity="1" letter-spacing="2.6" text-anchor="start">MOTEUR TWIN · CARTE DESIGN HUMAIN</text>
-<text x="72" y="158" font-family="DejaVu Sans, sans-serif" font-size="42" font-weight="bold" fill="#23252d" opacity="1" letter-spacing="0" text-anchor="start">Damien Roulland</text>
-<text x="72" y="188" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="normal" fill="#8a8d97" opacity="1" letter-spacing="0.3" text-anchor="start">22 décembre 1976 · 19 h 30 · Saint-Cyr-l'École (78)</text>
+<text x="72" y="158" font-family="DejaVu Sans, sans-serif" font-size="42" font-weight="bold" fill="#23252d" opacity="1" letter-spacing="0" text-anchor="start">Camille M.</text>
+<text x="72" y="188" font-family="DejaVu Sans, sans-serif" font-size="14.5" font-weight="normal" fill="#8a8d97" opacity="1" letter-spacing="0.3" text-anchor="start">Carte d’exemple · données de naissance masquées</text>
 <line x1="72" y1="212" x2="928" y2="212" stroke="#EFE7DA" stroke-width="1.5"/>
 <rect x="126" y="238" width="410" height="820" rx="18" fill="#FBF6EE" stroke="#F1E7D7" stroke-width="1.5"/>
 <circle cx="331" cy="640" r="268" fill="url(#halo)"/>
