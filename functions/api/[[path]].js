@@ -44,6 +44,19 @@ export async function onRequest(context) {
   if (method === 'OPTIONS') return new Response(null, { headers: CORS });
 
   try {
+    if (path === 'init' && method === 'POST') {
+      const stmts = [
+        'CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, pass_hash TEXT NOT NULL, plan TEXT NOT NULL DEFAULT \'trial\', trial_ends INTEGER, widget_key TEXT UNIQUE, created_at INTEGER NOT NULL)',
+        'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL)',
+        'CREATE TABLE IF NOT EXISTS cards (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT NOT NULL, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
+        'CREATE INDEX IF NOT EXISTS idx_cards_user ON cards(user_id)',
+        'CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL, name TEXT, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, card_json TEXT, consent_at INTEGER, created_at INTEGER NOT NULL)',
+        'CREATE INDEX IF NOT EXISTS idx_leads_user ON leads(user_id)'
+      ];
+      for (const s of stmts) await env.DB.prepare(s).run();
+      return json({ ok: true, tables: stmts.length });
+    }
+
     // ---- public: capture d'un lead depuis le widget
     if (path === 'lead' && method === 'POST') {
       const body = await request.json();
