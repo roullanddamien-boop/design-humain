@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace pro — Damien Roulland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--marine:#16295C;--or:#C6A15B;--creme:#FAF6EE;--ink:#181B26;--muted:#6C7180;--line:#E6DCC9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15.5px}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;margin:0;letter-spacing:-.4px}
+a{color:inherit}
+.top{background:var(--marine);color:#fff;padding:14px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.brand{font-family:'Fraunces',serif;font-size:17px;color:#fff;text-decoration:none}
+.brand span{color:var(--or)}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:12.5px}
+.pill.pro{background:var(--or);color:#1B1508;font-weight:700}
+main{padding:34px 0 70px}
+.tabs{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap}
+.tab{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:14px;color:#3C4256}
+.tab.on{background:var(--marine);color:#fff;border-color:var(--marine)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(22,41,92,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.person{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.15s}
+.person:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(22,41,92,.10)}
+.person b{display:block;font-family:'Fraunces',serif;font-size:17px;margin-bottom:4px}
+.person small{color:var(--muted);font-size:12.8px}
+label{display:block;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:#9A7B3E;margin-bottom:6px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+form.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+button{font-family:inherit;cursor:pointer}
+.btn{padding:12px 20px;border-radius:999px;border:0;background:var(--marine);color:#fff;font-weight:600;font-size:14.5px}
+.btn.ghost{background:#fff;color:var(--marine);border:1px solid var(--line)}
+.btn.or{background:var(--or);color:#1B1508}
+.hide{display:none!important}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid #F1E9DA}
+.auth{max-width:430px;margin:60px auto}
+.auth h1{font-size:30px;margin-bottom:8px}
+.err{color:#B23A2E;font-size:14px;margin-top:10px}
+.muted{color:var(--muted)}
+code{background:#F4EDDF;padding:2px 6px;border-radius:6px;font-size:13px}
+.pre{background:#0F1D44;color:#E8D3A9;padding:16px;border-radius:12px;font-family:ui-monospace,monospace;font-size:12.5px;overflow:auto}
+dialog{border:0;border-radius:20px;padding:0;max-width:820px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(15,29,68,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dlg-body{padding:22px;max-height:70vh;overflow:auto}
+.dlg-body svg{width:100%;height:auto}
+@media print{.top,.tabs,.dlg-head,.tools,footer{display:none!important}dialog{max-width:none;width:auto}.dlg-body{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="brand" href="./index.html">Damien <span>Roulland</span> · espace pro</a>
+  <div id="who" class="hide" style="display:flex;gap:10px;align-items:center">
+    <span class="pill" id="planPill">—</span>
+    <span class="pill" id="mailPill">—</span>
+    <button class="btn ghost" style="padding:8px 14px" id="logout">Déconnexion</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <section id="authView" class="auth card">
+    <h1>Ton espace pro</h1>
+    <p class="muted">Tes cartes, tes contacts et ton widget, au même endroit.</p>
+    <div class="tabs" style="margin:18px 0 14px">
+      <button class="tab on" data-mode="login">Se connecter</button>
+      <button class="tab" data-mode="signup">Créer un compte</button>
+    </div>
+    <form id="authForm">
+      <div style="margin-bottom:12px"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="email"></div>
+      <div style="margin-bottom:16px"><label for="password">Mot de passe</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <button class="btn" style="width:100%" type="submit" id="authBtn">Se connecter</button>
+      <div class="err" id="authErr"></div>
+      <p class="muted" style="font-size:12.6px;margin-top:14px">3 jours offerts à la création du compte, sans engagement.</p>
+    </form>
+  </section>
+
+  <section id="appView" class="hide">
+    <div class="tabs">
+      <button class="tab on" data-view="cards">Mes cartes</button>
+      <button class="tab" data-view="leads">Contacts</button>
+      <button class="tab" data-view="widget">Widget</button>
+      <button class="tab" data-view="account">Compte</button>
+    </div>
+
+    <div id="view-cards">
+      <div class="card" style="margin-bottom:22px">
+        <h2 style="font-size:22px;margin-bottom:14px">Nouvelle carte</h2>
+        <form class="row" id="cardForm">
+          <div><label for="cname">Prénom et nom</label><input id="cname" required placeholder="Camille Martin"></div>
+          <div><label for="cdate">Date de naissance</label><input id="cdate" type="date" required></div>
+          <div><label for="ctime">Heure locale</label><input id="ctime" type="time" required></div>
+          <div><label for="cplace">Lieu</label><input id="cplace" placeholder="Nîmes, France"></div>
+          <div><label for="ctz">Fuseau</label><select id="ctz"><option>Europe/Paris</option><option>Europe/London</option><option>Europe/Brussels</option><option>Europe/Zurich</option><option>Africa/Casablanca</option><option>America/New_York</option><option>America/Los_Angeles</option><option>Asia/Dubai</option></select></div>
+          <button class="btn" type="submit">Calculer et enregistrer</button>
+        </form>
+        <div class="err" id="cardErr"></div>
+      </div>
+      <div class="grid" id="cards"></div>
+      <p class="muted" id="emptyCards" style="margin-top:16px">Aucune carte pour l'instant.</p>
+    </div>
+
+    <div id="view-leads" class="hide">
+      <div class="card">
+        <h2 style="font-size:22px;margin-bottom:6px">Contacts</h2>
+        <p class="muted" style="margin-top:0">Les personnes qui ont calculé leur carte depuis ton widget.</p>
+        <table class="tbl"><thead><tr><th>Nom</th><th>E-mail</th><th>Naissance</th><th>Lieu</th><th>Date</th></tr></thead><tbody id="leadsBody"></tbody></table>
+        <p class="muted" id="emptyLeads" style="margin-top:14px">Aucun contact pour l'instant.</p>
+      </div>
+    </div>
+
+    <div id="view-widget" class="hide">
+      <div class="card">
+        <h2 style="font-size:22px;margin-bottom:6px">Ton widget</h2>
+        <p class="muted">Colle ce code sur ton site : la personne calcule sa carte et laisse son e-mail, avec son consentement.</p>
+        <div class="pre" id="widgetCode"></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn ghost" id="copyWidget">Copier le code</button>
+          <button class="btn ghost" id="openWidget">Ouvrir la démo</button>
+          <button class="btn ghost" id="newKey">Nouvelle clé</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-account" class="hide">
+      <div class="card">
+        <h2 style="font-size:22px;margin-bottom:10px">Compte</h2>
+        <p>E-mail : <b id="accMail">—</b></p>
+        <p>Formule : <b id="accPlan">—</b></p>
+        <p class="muted" id="accTrial"></p>
+        <p style="margin-top:18px"><button class="btn or" id="subscribe">Passer en Pro — 39 €/mois</button></p>
+        <p class="muted" style="font-size:12.8px">Sans engagement. TVA non applicable, art. 293 B du CGI. Droit de rétractation de 14 jours.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-head"><h3 id="dlgTitle">Carte</h3><button class="btn ghost" id="dlgClose" style="padding:8px 14px">Fermer</button></div>
+  <div class="dlg-body">
+    <div id="dlgRender"></div>
+    <div class="tools" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn ghost" id="dlgSvg">Télécharger le SVG</button>
+      <button class="btn ghost" id="dlgPng">Télécharger le PNG</button>
+      <button class="btn" id="dlgPrint">Imprimer le manuel</button>
+      <button class="btn ghost" id="dlgDelete" style="color:#B23A2E">Supprimer</button>
+    </div>
+    <div id="manual" style="margin-top:26px"></div>
+  </div>
+</dialog>
+
+<script type="module">
+import {chart, svgCard} from './chart.mjs';
+
+const $ = (s) => document.querySelector(s);
+const api = async (path, opts = {}) => {
+  const r = await fetch('/api/' + path, { headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', ...opts });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || 'Erreur');
+  return d;
+};
+let mode = 'login', currentUser = null, cardsCache = [], openCard = null, openSvg = '';
+
+// ---------- auth
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+  $('#authBtn').textContent = mode === 'login' ? 'Se connecter' : 'Créer mon compte';
+}));
+$('#authForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#authErr').textContent = '';
+  try {
+    const email = $('#email').value.trim(), password = $('#password').value;
+    const d = await api(mode, { method: 'POST', body: JSON.stringify({ email, password }) });
+    currentUser = d.user; showApp();
+  } catch (ex) { $('#authErr').textContent = ex.message; }
+});
+$('#logout').addEventListener('click', async () => { await api('logout', { method: 'POST' }); location.reload(); });
+
+// ---------- navigation
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+  ['cards', 'leads', 'widget', 'account'].forEach(v => $('#view-' + v).classList.toggle('hide', v !== b.dataset.view));
+  if (b.dataset.view === 'leads') loadLeads();
+  if (b.dataset.view === 'widget') renderWidget();
+}));
+
+function showApp() {
+  $('#authView').classList.add('hide');
+  $('#appView').classList.remove('hide');
+  $('#who').classList.remove('hide');
+  $('#mailPill').textContent = currentUser.email;
+  const pro = currentUser.plan === 'pro';
+  $('#planPill').textContent = pro ? 'Pro' : 'Essai';
+  $('#planPill').classList.toggle('pro', pro);
+  $('#accMail').textContent = currentUser.email;
+  $('#accPlan').textContent = pro ? 'Pro' : 'Essai gratuit';
+  $('#accTrial').textContent = pro ? '' : (currentUser.trial_ends ? 'Fin de l’essai : ' + new Date(currentUser.trial_ends).toLocaleDateString('fr-FR') : '');
+  if (pro) $('#subscribe').classList.add('hide');
+  loadCards();
+}
+
+// ---------- cards
+async function loadCards() {
+  try {
+    const d = await api('cards');
+    cardsCache = d.cards || [];
+    $('#cards').innerHTML = cardsCache.map(c => {
+      let info = '';
+      try { const j = JSON.parse(c.data_json); info = [j.type, j.profile].filter(Boolean).join(' · '); } catch (e) {}
+      return `<div class="person" data-id="${c.id}"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.birth_date || '')} ${escapeHtml(c.place || '')}</small><br><small>${escapeHtml(info)}</small></div>`;
+    }).join('');
+    $('#emptyCards').classList.toggle('hide', cardsCache.length > 0);
+    document.querySelectorAll('.person').forEach(p => p.addEventListener('click', () => showCard(Number(p.dataset.id))));
+  } catch (e) { console.error(e); }
+}
+const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function tzOffsetMinutes(y, m, d, h, mi, timeZone) {
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  const dtf = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const p = {};
+  for (const part of dtf.formatToParts(new Date(guess))) if (part.type !== 'literal') p[part.type] = part.value;
+  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - guess) / 60000;
+}
+
+$('#cardForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#cardErr').textContent = '';
+  try {
+    const name = $('#cname').value.trim();
+    const [y, m, d] = $('#cdate').value.split('-').map(Number);
+    const [h, mi] = $('#ctime').value.split(':').map(Number);
+    const tz = $('#ctz').value;
+    const off = tzOffsetMinutes(y, m, d, h, mi, tz);
+    const c = chart({ date: [y, m, d], hourUTC: h + mi / 60 - off / 60, label: name });
+    await api('cards', { method: 'POST', body: JSON.stringify({
+      name, birth_date: $('#cdate').value, birth_time: $('#ctime').value, tz, place: $('#cplace').value.trim(), data: c
+    }) });
+    $('#cardForm').reset();
+    loadCards();
+  } catch (ex) { $('#cardErr').textContent = ex.message; }
+});
+
+function showCard(id) {
+  const card = cardsCache.find(c => c.id === id);
+  if (!card) return;
+  openCard = card;
+  const c = JSON.parse(card.data_json);
+  const sub = `${card.birth_date || ''} ${card.birth_time || ''} · ${card.place || card.tz || ''}`;
+  openSvg = svgCard(c, { sub: sub.trim() });
+  $('#dlgTitle').textContent = card.name;
+  $('#dlgRender').innerHTML = openSvg;
+  $('#manual').innerHTML = manualHtml(card, c);
+  $('#dlg').showModal();
+}
+
+function manualHtml(card, c) {
+  const rows = [
+    ['Type', c.type], ['Profil', c.profile], ['Autorité', c.authority],
+    ['Définition', c.definition], ['Croix', c.cross], ['Stratégie', c.strategy]
+  ].filter(r => r[1]);
+  const centres = c.centres || {};
+  const def = Object.entries(centres).filter(([, v]) => v).map(([k]) => k);
+  const open = Object.entries(centres).filter(([, v]) => !v).map(([k]) => k);
+  return `
+    <h2 style="font-size:24px;margin-bottom:4px">${escapeHtml(card.name)}, ton Design Humain</h2>
+    <p class="muted" style="margin-top:0">Préparé par Damien Roulland</p>
+    <table class="tbl" style="margin-top:16px">${rows.map(([k, v]) => `<tr><th style="width:170px">${k}</th><td>${escapeHtml(v)}</td></tr>`).join('')}</table>
+    <h3 style="margin-top:24px;font-size:18px">Centres définis</h3><p>${def.length ? def.map(escapeHtml).join(', ') : 'Aucun'}</p>
+    <h3 style="margin-top:18px;font-size:18px">Centres ouverts</h3><p>${open.length ? open.map(escapeHtml).join(', ') : 'Aucun'}</p>
+    <p class="muted" style="margin-top:22px;font-size:12.6px">Document généré pour un usage professionnel. Ne remplace pas une consultation.</p>`;
+}
+
+$('#dlgClose').addEventListener('click', () => $('#dlg').close());
+$('#dlgSvg').addEventListener('click', () => download(openSvg, 'image/svg+xml', (openCard?.name || 'carte') + '.svg'));
+$('#dlgPng').addEventListener('click', () => {
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([openSvg], { type: 'image/svg+xml;charset=utf-8' }));
+  img.onload = () => {
+    const w = img.naturalWidth || 1200, h = img.naturalHeight || 1700, scale = Math.max(2, Math.round((2480 / w) * 100) / 100);
+    const cv = document.createElement('canvas'); cv.width = w * scale; cv.height = h * scale;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => download(b, 'image/png', (openCard?.name || 'carte') + '.png'), 'image/png');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+$('#dlgPrint').addEventListener('click', () => window.print());
+$('#dlgDelete').addEventListener('click', async () => {
+  if (!openCard || !confirm('Supprimer cette carte ?')) return;
+  await api('cards?id=' + openCard.id, { method: 'DELETE' });
+  $('#dlg').close(); loadCards();
+});
+function download(data, type, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name.replace(/[^a-zA-Z0-9-_.]+/g, '-').toLowerCase();
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ---------- leads
+async function loadLeads() {
+  try {
+    const d = await api('leads');
+    const rows = d.leads || [];
+    $('#leadsBody').innerHTML = rows.map(l => `<tr><td>${escapeHtml(l.name || '')}</td><td>${escapeHtml(l.email)}</td><td>${escapeHtml(l.birth_date || '')}</td><td>${escapeHtml(l.place || '')}</td><td>${new Date(l.created_at).toLocaleDateString('fr-FR')}</td></tr>`).join('');
+    $('#emptyLeads').classList.toggle('hide', rows.length > 0);
+  } catch (e) {}
+}
+
+// ---------- widget
+function renderWidget() {
+  const key = currentUser.widget_key || '';
+  const origin = location.origin;
+  $('#widgetCode').textContent = `<iframe src="${origin}/widget.html?key=${key}" style="width:100%;max-width:460px;height:520px;border:0" title="Calcule ta carte Design Humain"></iframe>`;
+}
+$('#copyWidget').addEventListener('click', () => navigator.clipboard.writeText($('#widgetCode').textContent));
+$('#openWidget').addEventListener('click', () => window.open('/widget.html?key=' + currentUser.widget_key, '_blank'));
+$('#newKey').addEventListener('click', async () => {
+  const d = await api('widget-key', { method: 'POST' });
+  currentUser.widget_key = d.widget_key; renderWidget();
+});
+$('#subscribe').addEventListener('click', () => alert('Le lien d’abonnement Stripe sera branché ici.'));
+$('#dlg').addEventListener('close', () => { openCard = null; openSvg = ''; });
+
+// ---------- démarrage
+(async () => {
+  try { const d = await api('me'); currentUser = d.user; showApp(); } catch (e) { /* pas connecté */ }
+})();
+</script>
+</body>
+</html>
