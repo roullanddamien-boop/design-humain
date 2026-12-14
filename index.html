@@ -402,7 +402,7 @@ footer li{padding:4px 0}
           <li>Les 26 activations avec porte, ligne, couleur, ton et base</li>
           <li>Les six variables, puis une synthèse en trois temps</li>
         </ul>
-        <a class="btn btn-main" style="margin-top:auto;justify-content:center" href="https://buy.stripe.com/00wdR9bZDdgx1qub8Xe7m04">Commander le guide — 47 €</a>
+        <a class="btn btn-main" style="margin-top:auto;justify-content:center" href="https://buy.stripe.com/00wdR9bZDdgx1qub8Xe7m04" data-commande="guide">Commander le guide — 47 €</a>
       </article>
       <article class="manuel" style="display:flex;flex-direction:column;gap:14px">
         <p class="tag yes" style="align-self:flex-start">Pour ton activité</p>
@@ -416,7 +416,7 @@ footer li{padding:4px 0}
           <li>Ton rythme de travail, tes seuils de fatigue</li>
           <li>Cas concrets, questions de décision, plan sur 30 jours</li>
         </ul>
-        <a class="btn btn-or" style="margin-top:auto;justify-content:center" href="https://buy.stripe.com/14A28r5bF6S91qu7WLe7m05">Commander le manuel — 77 €</a>
+        <a class="btn btn-or" style="margin-top:auto;justify-content:center" href="https://buy.stripe.com/14A28r5bF6S91qu7WLe7m05" data-commande="manuel">Commander le manuel — 77 €</a>
       </article>
     </div>
     <p class="legal" style="margin-top:26px;line-height:1.7">Vendeur : Damien Roulland, SIRET 52030536800075. TVA non applicable, article 293 B du CGI. PDF envoyé par e-mail après paiement. Droit de rétractation : 14 jours à compter de l'achat, sauf accès immédiat au fichier demandé et renoncement exprès à ce droit (article L221-28 13° du Code de la consommation). Une question avant d'acheter : roulland.damien@gmail.com.</p>
@@ -547,5 +547,108 @@ document.getElementById('png').addEventListener('click',()=>{
 });
 document.getElementById('print').addEventListener('click',()=>{ if(currentSvg) window.print(); });
 </script>
+
+<!-- Commande : les données de naissance sont demandées avant le paiement -->
+<div id="cmd-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(22,41,92,.55);align-items:center;justify-content:center;padding:16px">
+  <div role="dialog" aria-modal="true" aria-labelledby="cmd-titre" style="width:100%;max-width:520px;background:var(--creme);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:24px 22px;max-height:92vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px">
+      <div>
+        <p style="margin:0 0 6px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--or);font-weight:600">Commande</p>
+        <h3 id="cmd-titre" style="margin:0;font-family:Fraunces,serif;font-size:23px;line-height:1.2;color:var(--marine)">Le guide de ta carte</h3>
+      </div>
+      <button type="button" id="cmd-close" aria-label="Fermer" style="border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px">×</button>
+    </div>
+    <p style="margin:10px 0 16px;font-size:14px;line-height:1.55;color:var(--muted)">Il me faut ta date, ton heure et ton lieu de naissance : sans eux, pas de carte, donc pas de guide.</p>
+    <form id="cmd-form" novalidate style="display:grid;gap:11px">
+      <div style="display:grid;gap:5px">
+        <label for="cmd-nom" style="font-size:12.5px;font-weight:600;color:var(--marine)">Nom et prénom</label>
+        <input id="cmd-nom" name="nom" autocomplete="name" required style="font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">
+      </div>
+      <div style="display:grid;gap:5px">
+        <label for="cmd-email" style="font-size:12.5px;font-weight:600;color:var(--marine)">E-mail</label>
+        <input id="cmd-email" name="email" type="email" autocomplete="email" required style="font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="display:grid;gap:5px">
+          <label for="cmd-date" style="font-size:12.5px;font-weight:600;color:var(--marine)">Date de naissance</label>
+          <input id="cmd-date" name="date" type="date" required style="font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">
+        </div>
+        <div style="display:grid;gap:5px">
+          <label for="cmd-heure" style="font-size:12.5px;font-weight:600;color:var(--marine)">Heure</label>
+          <input id="cmd-heure" name="heure" type="time" required style="font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">
+        </div>
+      </div>
+      <div style="display:grid;gap:5px">
+        <label for="cmd-lieu" style="font-size:12.5px;font-weight:600;color:var(--marine)">Ville et pays de naissance</label>
+        <input id="cmd-lieu" name="lieu" placeholder="Nantes, France" required style="font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)">
+      </div>
+      <label style="display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45;color:var(--muted);margin-top:2px">
+        <input id="cmd-consent" type="checkbox" required style="margin-top:2px">
+        <span>J'accepte que ces données servent uniquement à produire mon document. Elles ne sont ni revendues ni transmises.</span>
+      </label>
+      <p id="cmd-error" style="margin:0;min-height:16px;font-size:12.5px;color:#A32B2B"></p>
+      <button class="btn btn-main" id="cmd-submit" type="submit" style="justify-content:center">Payer 47 €</button>
+      <p style="margin:2px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--muted)">PDF envoyé par e-mail après le paiement. TVA non applicable, article 293 B du CGI. Rétractation 14 jours.</p>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  var LIENS = { guide: 'https://buy.stripe.com/00wdR9bZDdgx1qub8Xe7m04', manuel: 'https://buy.stripe.com/14A28r5bF6S91qu7WLe7m05' };
+  var TITRES = { guide: 'Le guide complet de ta carte', manuel: 'Le manuel business de ta carte' };
+  var PRIX = { guide: '47 €', manuel: '77 €' };
+  var produit = 'guide';
+  var overlay = document.getElementById('cmd-overlay');
+  var form = document.getElementById('cmd-form');
+  var err = document.getElementById('cmd-error');
+  var submit = document.getElementById('cmd-submit');
+  function open(p){
+    produit = (p === 'manuel') ? 'manuel' : 'guide';
+    document.getElementById('cmd-titre').textContent = TITRES[produit];
+    submit.textContent = 'Payer ' + PRIX[produit];
+    err.textContent = '';
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    setTimeout(function(){ document.getElementById('cmd-nom').focus(); }, 40);
+  }
+  function close(){ overlay.style.display = 'none'; document.body.style.overflow = ''; }
+  window.openCommande = open;
+  document.getElementById('cmd-close').addEventListener('click', close);
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay.style.display === 'flex') close(); });
+  document.querySelectorAll('[data-commande]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); open(el.getAttribute('data-commande')); });
+  });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var nom = document.getElementById('cmd-nom').value.trim();
+    var email = document.getElementById('cmd-email').value.trim();
+    var date = document.getElementById('cmd-date').value;
+    var heure = document.getElementById('cmd-heure').value;
+    var lieu = document.getElementById('cmd-lieu').value.trim();
+    var consent = document.getElementById('cmd-consent').checked;
+    if (!nom || !email || !date || !heure || !lieu) { err.textContent = 'Il manque une information : nom, e-mail, date, heure ou lieu.'; return; }
+    if (!consent) { err.textContent = 'Il faut cocher la case pour continuer.'; return; }
+    submit.disabled = true;
+    submit.textContent = 'Un instant…';
+    err.textContent = '';
+    fetch('/api/commande', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ produit: produit, nom: nom, email: email, date: date, heure: heure, lieu: lieu, tz: 'Europe/Paris', consent: true })
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (!res.ok) throw new Error(res.j && res.j.error ? res.j.error : 'Enregistrement impossible');
+        window.location.href = LIENS[produit] + '?prefilled_email=' + encodeURIComponent(email);
+      })
+      .catch(function(ex){
+        submit.disabled = false;
+        submit.textContent = 'Payer ' + PRIX[produit];
+        err.textContent = ex.message + '. Réessaie dans un instant.';
+      });
+  });
+})();
+</script>
+
 </body>
 </html>
