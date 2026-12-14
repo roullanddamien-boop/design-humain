@@ -73,6 +73,28 @@ export async function onRequest(context) {
       return json({ ok: true });
     }
 
+    // ---- public: commande d'un guide, données de naissance avant paiement
+    if (path === 'commande' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      if (!body) return json({ error: 'Corps invalide' }, 400);
+      const email = String(body.email || '').trim().toLowerCase();
+      const nom = String(body.nom || '').trim().slice(0, 80);
+      const date = String(body.date || '').trim();
+      const heure = String(body.heure || '').trim();
+      const lieu = String(body.lieu || '').trim().slice(0, 120);
+      const tz = String(body.tz || 'Europe/Paris').trim();
+      const produit = body.produit === 'manuel' ? 'manuel' : 'guide';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'E-mail invalide' }, 400);
+      if (!nom || !date || !heure || !lieu) return json({ error: 'Nom, date, heure et lieu de naissance requis' }, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Date attendue au format AAAA-MM-JJ' }, 400);
+      if (!/^\d{1,2}:\d{2}$/.test(heure)) return json({ error: 'Heure attendue au format HH:MM' }, 400);
+      if (!body.consent) return json({ error: 'Consentement requis' }, 400);
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS commandes (id INTEGER PRIMARY KEY AUTOINCREMENT, produit TEXT NOT NULL, email TEXT NOT NULL, nom TEXT, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, paid INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)').run();
+      await env.DB.prepare('INSERT INTO commandes (produit, email, nom, birth_date, birth_time, tz, place, created_at) VALUES (?,?,?,?,?,?,?,?)')
+        .bind(produit, email, nom, date, heure, tz, lieu, Date.now()).run();
+      return json({ ok: true });
+    }
+
     // ---- auth
     if (path === 'signup' && method === 'POST') {
       const { email, password } = await request.json();
