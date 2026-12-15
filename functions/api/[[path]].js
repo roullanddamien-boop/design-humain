@@ -1,4 +1,4 @@
-// API Design Humain — Cloudflare Pages Functions + D1
+// API Design Humain â Cloudflare Pages Functions + D1
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
@@ -73,7 +73,7 @@ export async function onRequest(context) {
       return json({ ok: true });
     }
 
-    // ---- public: commande d'un guide, données de naissance avant paiement
+    // ---- public: commande d'un guide, donnÃ©es de naissance avant paiement
     if (path === 'commande' && method === 'POST') {
       const body = await request.json().catch(() => null);
       if (!body) return json({ error: 'Corps invalide' }, 400);
@@ -89,7 +89,7 @@ export async function onRequest(context) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Date attendue au format AAAA-MM-JJ' }, 400);
       if (!/^\d{1,2}:\d{2}$/.test(heure)) return json({ error: 'Heure attendue au format HH:MM' }, 400);
       if (!body.consent) return json({ error: 'Consentement requis' }, 400);
-      await env.DB.prepare('CREATE TABLE IF NOT EXISTS commandes (id INTEGER PRIMARY KEY AUTOINCREMENT, produit TEXT NOT NULL, email TEXT NOT NULL, nom TEXT, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, paid INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)').run();
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS commandes (id INTEGER PRIMARY KEY AUTOINCREMENT, produit TEXT NOT NULL, email TEXT NOT NULL, nom TEXT, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, paid INTEGER NOT NULL DEFAULT 0, delivered INTEGER NOT NULL DEFAULT 0, note TEXT, created_at INTEGER NOT NULL)').run();
       await env.DB.prepare('INSERT INTO commandes (produit, email, nom, birth_date, birth_time, tz, place, created_at) VALUES (?,?,?,?,?,?,?,?)')
         .bind(produit, email, nom, date, heure, tz, lieu, Date.now()).run();
       return json({ ok: true });
@@ -100,9 +100,9 @@ export async function onRequest(context) {
       const { email, password } = await request.json();
       const mail = String(email || '').trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: 'E-mail invalide' }, 400);
-      if (!password || String(password).length < 8) return json({ error: 'Mot de passe : 8 caractères minimum' }, 400);
+      if (!password || String(password).length < 8) return json({ error: 'Mot de passe : 8 caractÃ¨res minimum' }, 400);
       const exists = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(mail).first();
-      if (exists) return json({ error: 'Ce compte existe déjà' }, 409);
+      if (exists) return json({ error: 'Ce compte existe dÃ©jÃ ' }, 409);
       const salt = newSalt();
       const pass = await hashPassword(String(password), salt);
       const widgetKey = newToken().slice(0, 20);
@@ -139,6 +139,48 @@ export async function onRequest(context) {
     if (path === 'me' && method === 'GET') {
       const u = await currentUser(request, env);
       return u ? json({ user: publicUser(u) }) : json({ user: null }, 401);
+    }
+
+
+    // ---- administration : suivi des commandes, jeton secret
+    if (path === 'commandes' || path === 'commande-maj') {
+      const secret = env.ADMIN_TOKEN;
+      if (!secret) return json({ error: 'Administration non configurée' }, 503);
+      const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      let diff = given.length ^ secret.length;
+      const n = Math.max(given.length, secret.length);
+      for (let i = 0; i < n; i++) diff |= (given.charCodeAt(i) || 0) ^ (secret.charCodeAt(i) || 0);
+      if (diff !== 0) return json({ error: 'Jeton invalide' }, 401);
+      try {
+        await env.DB.prepare('ALTER TABLE commandes ADD COLUMN delivered INTEGER NOT NULL DEFAULT 0').run();
+      } catch (e) { /* colonne déjà présente */ }
+      try {
+        await env.DB.prepare('ALTER TABLE commandes ADD COLUMN note TEXT').run();
+      } catch (e) { /* colonne déjà présente */ }
+      if (path === 'commandes' && method === 'GET') {
+        const etat = url.searchParams.get('etat');
+        let q = 'SELECT * FROM commandes ORDER BY created_at DESC LIMIT 200';
+        if (etat === 'a-livrer') q = 'SELECT * FROM commandes WHERE paid = 1 AND delivered = 0 ORDER BY created_at ASC';
+        if (etat === 'payees') q = 'SELECT * FROM commandes WHERE paid = 1 ORDER BY created_at DESC LIMIT 200';
+        if (etat === 'attente') q = 'SELECT * FROM commandes WHERE paid = 0 ORDER BY created_at DESC LIMIT 200';
+        const rows = await env.DB.prepare(q).all();
+        return json({ commandes: rows.results || [] });
+      }
+      if (path === 'commande-maj' && method === 'POST') {
+        const b = await request.json().catch(() => null);
+        const id = Number(b && b.id);
+        if (!id) return json({ error: 'Identifiant manquant' }, 400);
+        const sets = [];
+        const vals = [];
+        if (typeof b.paid === 'boolean') { sets.push('paid = ?'); vals.push(b.paid ? 1 : 0); }
+        if (typeof b.delivered === 'boolean') { sets.push('delivered = ?'); vals.push(b.delivered ? 1 : 0); }
+        if (typeof b.note === 'string') { sets.push('note = ?'); vals.push(b.note.slice(0, 300)); }
+        if (!sets.length) return json({ error: 'Rien à mettre à jour' }, 400);
+        vals.push(id);
+        await env.DB.prepare('UPDATE commandes SET ' + sets.join(', ') + ' WHERE id = ?').bind(...vals).run();
+        return json({ ok: true });
+      }
+      return json({ error: 'Méthode non autorisée' }, 405);
     }
 
     // tout le reste exige un compte
