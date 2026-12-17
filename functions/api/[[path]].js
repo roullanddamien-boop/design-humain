@@ -73,6 +73,23 @@ export async function onRequest(context) {
       return json({ ok: true });
     }
 
+    // ---- public: capture d'un e-mail depuis le site
+    if (path === 'capture' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      if (!body) return json({ error: 'Corps invalide' }, 400);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'E-mail invalide' }, 400);
+      if (!body.consent) return json({ error: 'Consentement requis' }, 400);
+      try {
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS captures (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, birth_date TEXT, birth_time TEXT, tz TEXT, place TEXT, card_json TEXT, source TEXT, consent_at INTEGER, created_at INTEGER NOT NULL)').run();
+      } catch (e) { /* table deja presente */ }
+      await env.DB.prepare(
+        'INSERT INTO captures (email, name, birth_date, birth_time, tz, place, card_json, source, consent_at, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)'
+      ).bind(email, body.name || null, body.birth_date || null, body.birth_time || null, body.tz || null, body.place || null,
+        JSON.stringify(body.card || null), String(body.source || 'site').slice(0, 40), Date.now(), Date.now()).run();
+      return json({ ok: true });
+    }
+
     // ---- public: commande d'un guide, donnÃ©es de naissance avant paiement
     if (path === 'commande' && method === 'POST') {
       const body = await request.json().catch(() => null);
@@ -143,6 +160,20 @@ export async function onRequest(context) {
 
 
     // ---- administration : suivi des commandes, jeton secret
+    if (path === 'captures' && method === 'GET') {
+      const secret = env.ADMIN_TOKEN;
+      if (!secret) return json({ error: 'Administration non configuree' }, 503);
+      const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      let diff = given.length ^ secret.length;
+      const n = Math.max(given.length, secret.length);
+      for (let i = 0; i < n; i++) diff |= (given.charCodeAt(i) || 0) ^ (secret.charCodeAt(i) || 0);
+      if (diff !== 0) return json({ error: 'Jeton invalide' }, 401);
+      try {
+        const rows = await env.DB.prepare('SELECT id, email, name, birth_date, place, source, created_at FROM captures ORDER BY created_at DESC LIMIT 500').all();
+        return json({ captures: rows.results || [] });
+      } catch (e) { return json({ captures: [], detail: String(e && e.message || e) }); }
+    }
+
     if (path === 'commandes' || path === 'commande-maj') {
       const secret = env.ADMIN_TOKEN;
       if (!secret) return json({ error: 'Administration non configurée' }, 503);
