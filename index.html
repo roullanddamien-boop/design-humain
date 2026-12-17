@@ -517,7 +517,7 @@ footer li{padding:4px 0}
   <div class="wrap">
     <p class="eyebrow">Par e-mail</p>
     <h2>Reçois ta carte et son livret.</h2>
-    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de quatre pages qui explique comment t'en servir. Les deux se téléchargent tout de suite : calcule ta carte juste au-dessus, laisse ton e-mail, et repars avec les fichiers.</p>
+    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de cinq pages qui explique comment t'en servir. Les deux se téléchargent tout de suite : calcule ta carte juste au-dessus, laisse ton e-mail, et repars avec les fichiers.</p>
     <div class="calc-card">
       <form id="fe" novalidate style="grid-template-columns:1fr;max-width:520px">
         <div><label for="e-email">Ton e-mail</label><input id="e-email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></div>
@@ -911,8 +911,8 @@ fe.addEventListener('submit', async (e)=>{
     fe.style.display='none'; okE.style.display='block';
     const dispo = !!(currentSvg && carteCourante);
     okE.innerHTML = dispo
-      ? '<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et ton livret de quatre pages sont prêts : télécharge-les ci-dessous.'
-      : '<strong>C\'est noté.</strong> Calcule ta carte juste au-dessus (nom, date, heure, lieu) : ta carte et ton livret de quatre pages se téléchargent ensuite en un clic.';
+      ? '<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et ton livret de cinq pages sont prêts : télécharge-les ci-dessous.'
+      : '<strong>C\'est noté.</strong> Calcule ta carte juste au-dessus (nom, date, heure, lieu) : ta carte et ton livret de cinq pages se téléchargent ensuite en un clic.';
     if(currentSvg && !okE.dataset.dl){
       okE.dataset.dl='1';
       const ze=document.createElement('div');
@@ -926,7 +926,7 @@ fe.addEventListener('submit', async (e)=>{
       });
       ze.appendChild(zb); okE.appendChild(ze);
       const zb2=document.createElement('button');
-      zb2.type='button'; zb2.textContent='Ouvrir mon livret (4 pages)';
+      zb2.type='button'; zb2.textContent='Ouvrir mon livret (5 pages)';
       zb2.addEventListener('click',()=>{
         if(!carteCourante) return;
         const html=livretHTML(carteCourante,{svg:currentSvg});
