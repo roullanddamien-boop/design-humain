@@ -61,3 +61,25 @@ export function gateLine(lon){ const o=norm(lon-302); const idx=Math.floor(o/5.6
   const base=Math.floor((inLine-(color-1)*0.15625-(tone-1)*0.0260416667)/0.00434027778)+1;
   return {gate:ORDER[idx], line, color, tone, base:Math.min(base,5), lon}; }
 export const GL=gateLine;
+
+// Lilith moyenne (apogée moyen de la Lune), éléments moyens de Meeus.
+export function lilithLon(jdUT){
+  const T=(jdUT-2451545.0)/36525;
+  const perigee = 83.3532465 + 4069.0137287*T - 0.0103200*T*T - (T*T*T)/80053 + (T*T*T*T)/18999000;
+  return norm(perigee + 180);
+}
+
+
+// Chiron : table annuelle des longitudes écliptiques géocentriques (JPL Horizons, 2060 Chiron,
+// 1er janvier 00h de chaque année, 1930 à 2036), interpolée linéairement.
+const CHIRON_TAB=[39.7820,44.2713,49.0356,54.0980,59.5903,65.5715,72.1511,79.4088,87.6187,96.9322,107.5741,119.6928,133.5677,149.0678,165.8119,183.1336,200.1686,216.2174,230.8736,244.1183,255.7773,266.1085,275.2928,283.6023,290.9917,297.7009,303.8420,309.5796,314.8419,319.7697,324.4162,328.8746,333.0771,337.1102,340.9996,344.8010,348.4656,352.0500,355.5727,359.0713,2.5204,5.9601,9.4066,12.8827,16.3890,19.9525,23.5901,27.3153,31.1586,35.1428,39.2988,43.6402,48.2515,53.1681,58.4542,64.1479,70.4273,77.3777,85.1500,93.8606,103.8475,115.2735,128.3243,143.0081,159.2250,176.3557,193.5909,210.2126,225.5149,239.3001,251.5604,262.5327,272.1647,280.7556,288.4730,295.5478,301.9195,307.7817,313.2163,318.3522,323.1153,327.6190,331.9022,336.0401,339.9725,343.7737,347.4675,351.1029,354.6420,358.1339,1.5963,5.0593,8.5059,11.9690,15.4626,19.0027,22.6001,26.2789,30.0610,33.9597,38.0254,42.2848,46.7790,51.5271,56.6429,62.1735,68.2062];
+const CHIRON_J0=jd(1930,1,1,0);
+export function chironLon(jdUT){
+  const yrs=(jdUT-CHIRON_J0)/365.2422;
+  const n=CHIRON_TAB.length-1;
+  const i=Math.max(0,Math.min(n-1,Math.floor(yrs)));
+  const f=Math.min(1,Math.max(0,yrs-i));
+  let d=CHIRON_TAB[i+1]-CHIRON_TAB[i];
+  if(d<-180)d+=360; if(d>180)d-=360;
+  return norm(CHIRON_TAB[i]+d*f);
+}
