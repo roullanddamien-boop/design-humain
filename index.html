@@ -188,6 +188,7 @@ footer li{padding:4px 0}
         <a href="#deux">Carte à deux</a>
         <a href="#groupe">Carte du groupe</a>
         <a href="#email">Recevoir ma carte</a>
+        <a href="#assistant">L'assistant</a>
         <a href="#guides">Les guides</a>
         <a href="#faq">Questions</a>
       </div>
@@ -511,6 +512,24 @@ footer li{padding:4px 0}
   </div>
 </section>
 
+<section class="calc" id="assistant">
+  <div class="wrap">
+    <p class="eyebrow">L'assistant</p>
+    <h2>Une question sur ta carte ?</h2>
+    <p class="lead" style="margin-top:12px">Pose-la ici. Les réponses sont écrites à partir de ta carte, pas d'un texte générique : ton type, ton autorité, tes centres et tes variables décident de ce qui s'affiche.</p>
+    <div class="calc-card">
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <form id="fa" novalidate style="grid-template-columns:1fr auto;margin-top:16px">
+        <div><label for="q">Ta question</label><input id="q" placeholder="Pourquoi je m'épuise ?" autocomplete="off"></div>
+        <button type="submit" style="grid-column:auto;align-self:end">Demander</button>
+      </form>
+      <div class="err" id="err-a"></div>
+      <div id="rep" style="display:none;margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:15.5px;line-height:1.65"></div>
+      <div class="hint">Douze réponses couvrent l'essentiel : énergie, décision, prix, clients, équipe, variables, clés génétiques. Elles ne remplacent pas le guide, elles t'aident à y entrer.</div>
+    </div>
+  </div>
+</section>
+
 <section class="about">
   <div class="wrap about-grid">
     <div class="portrait">DR</div>
@@ -611,6 +630,7 @@ footer li{padding:4px 0}
 <script type="module">
 import {chart, svgCard} from './chart.mjs';
 import {composite, relation, penta, carteCompositeSvg, carteGroupeSvg, CNOM, texteComposite} from './composite.mjs';
+import {QUESTIONS, repondre} from './assistant.mjs';
 
 function tzOffsetMinutes(y,m,d,h,mi,timeZone){
   const guess = Date.UTC(y,m-1,d,h,mi);
@@ -634,6 +654,7 @@ async function fuseauDuLieu(q){
 const f=document.getElementById('f'), err=document.getElementById('err'), out=document.getElementById('out'), render=document.getElementById('render');
 let currentSvg='', currentName='carte';
 let derniereCarte=null;
+let carteCourante=null;
 f.addEventListener('submit', async (e)=>{
   e.preventDefault(); err.textContent='';
   try{
@@ -655,6 +676,7 @@ f.addEventListener('submit', async (e)=>{
     const hourUTC=h+mi/60-off/60;
     const c=chart({date:[y,m,d],hourUTC,label:nom});
     const sub=`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y} · ${String(h).padStart(2,'0')} h ${String(mi).padStart(2,'0')} · ${tz.replace('_',' ')}`;
+    carteCourante=c;
     currentSvg=svgCard(c,{sub});
     derniereCarte={type:c.type,autorite:c.autorite,profil:c.profil,croix:c.cross,centres:c.definedCentres,canaux:c.channels.map(x=>x[0]+'-'+x[1]),nom:nom,date:document.getElementById('date').value,heure:document.getElementById('heure').value,tz:tz,lieu:lieu||null};
     currentName=nom.replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase()||'carte';
@@ -824,6 +846,28 @@ fe.addEventListener('submit', async (e)=>{
     okE.innerHTML='<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et le livret partent sur <strong>'+email.replace(/</g,'&lt;')+'</strong>. Si rien n\'arrive d\'ici la fin de journée, regarde dans les indésirables.';
   }catch(ex){ errE.textContent='Envoi impossible : '+ex.message; }
 });
+
+// ---- assistant de lecture ----
+const fa=document.getElementById('fa'), champQ=document.getElementById('q'), rep=document.getElementById('rep'), errA=document.getElementById('err-a'), chips=document.getElementById('chips');
+function demander(txt){
+  errA.textContent='';
+  if(!carteCourante){ errA.innerHTML='Calcule d\'abord ta carte plus haut : sans elle l\'assistant n\'a rien à lire. <a href="#carte" style="color:var(--marine);text-decoration:underline">Aller au calculateur</a>'; return; }
+  const r=repondre(txt,carteCourante);
+  rep.style.display='block';
+  if(!r){ rep.innerHTML='<p style="margin:0 0 8px"><strong>Je n\'ai pas de réponse écrite pour cette formulation.</strong></p><p style="margin:0;color:var(--muted)">Reformule avec un mot simple (énergie, décision, prix, clients, équipe, variables, clés, vendre, doute), ou choisis une question ci-dessus.</p>'; return; }
+  const esc = s => String(s).replace(/</g,'&lt;');
+  rep.innerHTML='<p style="margin:0 0 4px;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--or);font-weight:600">'+esc(r.question)+'</p><p style="margin:0;white-space:pre-line">'+esc(r.texte)+'</p>';
+  rep.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+if(chips && QUESTIONS){
+  QUESTIONS.forEach(it=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=it.q;
+    b.style.cssText='padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer';
+    b.addEventListener('click',()=>{ champQ.value=it.q; demander(it.q); });
+    chips.appendChild(b);
+  });
+}
+if(fa) fa.addEventListener('submit',(e)=>{ e.preventDefault(); demander(champQ.value); });
 </script>
 
 <!-- Commande : les données de naissance sont demandées avant le paiement -->
