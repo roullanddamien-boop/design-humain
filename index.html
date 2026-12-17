@@ -844,6 +844,19 @@ fe.addEventListener('submit', async (e)=>{
     if(!r.ok||!j.ok) throw new Error(j.error||'envoi refuse');
     fe.style.display='none'; okE.style.display='block';
     okE.innerHTML='<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et le livret partent sur <strong>'+email.replace(/</g,'&lt;')+'</strong>. Si rien n\'arrive d\'ici la fin de journée, regarde dans les indésirables.';
+    if(currentSvg && !okE.dataset.dl){
+      okE.dataset.dl='1';
+      const ze=document.createElement('div');
+      ze.style.cssText='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap';
+      const zb=document.createElement('button');
+      zb.type='button'; zb.textContent='Télécharger ma carte (SVG)';
+      zb.addEventListener('click',()=>{
+        const a=document.createElement('a');
+        const blob=new Blob([currentSvg],{type:'image/svg+xml'});
+        a.href=URL.createObjectURL(blob); a.download=(currentName||'carte')+'.svg'; a.click(); URL.revokeObjectURL(a.href);
+      });
+      ze.appendChild(zb); okE.appendChild(ze);
+    }
   }catch(ex){ errE.textContent='Envoi impossible : '+ex.message; }
 });
 
