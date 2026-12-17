@@ -187,6 +187,7 @@ footer li{padding:4px 0}
         <a href="#carte">Calculer une carte</a>
         <a href="#deux">Carte à deux</a>
         <a href="#groupe">Carte du groupe</a>
+        <a href="#email">Recevoir ma carte</a>
         <a href="#guides">Les guides</a>
         <a href="#faq">Questions</a>
       </div>
@@ -489,6 +490,27 @@ footer li{padding:4px 0}
   </div>
 </section>
 
+<section class="calc" id="email">
+  <div class="wrap">
+    <p class="eyebrow">Par e-mail</p>
+    <h2>Reçois ta carte et son livret.</h2>
+    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de quatre pages qui explique comment t'en servir. Un e-mail, deux fichiers, rien d'autre, et aucun message sans rapport.</p>
+    <div class="calc-card">
+      <form id="fe" novalidate style="grid-template-columns:1fr;max-width:520px">
+        <div><label for="e-email">Ton e-mail</label><input id="e-email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted);line-height:1.45">
+          <input id="e-consent" type="checkbox" required style="width:auto;margin-top:3px">
+          <label for="e-consent" style="margin:0;font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">J'accepte de recevoir ma carte et le livret par e-mail. Désinscription à tout moment.</label>
+        </div>
+        <button type="submit">Recevoir ma carte</button>
+      </form>
+      <div class="err" id="err-e"></div>
+      <div id="ok-e" style="display:none;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.5"></div>
+      <div class="hint">Si tu as déjà calculé ta carte sur cette page, elle part avec l'e-mail : tu n'as pas à ressaisir ta date de naissance.</div>
+    </div>
+  </div>
+</section>
+
 <section class="about">
   <div class="wrap about-grid">
     <div class="portrait">DR</div>
@@ -611,6 +633,7 @@ async function fuseauDuLieu(q){
 }
 const f=document.getElementById('f'), err=document.getElementById('err'), out=document.getElementById('out'), render=document.getElementById('render');
 let currentSvg='', currentName='carte';
+let derniereCarte=null;
 f.addEventListener('submit', async (e)=>{
   e.preventDefault(); err.textContent='';
   try{
@@ -633,6 +656,7 @@ f.addEventListener('submit', async (e)=>{
     const c=chart({date:[y,m,d],hourUTC,label:nom});
     const sub=`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y} · ${String(h).padStart(2,'0')} h ${String(mi).padStart(2,'0')} · ${tz.replace('_',' ')}`;
     currentSvg=svgCard(c,{sub});
+    derniereCarte={type:c.type,autorite:c.autorite,profil:c.profil,croix:c.cross,centres:c.definedCentres,canaux:c.channels.map(x=>x[0]+'-'+x[1]),nom:nom,date:document.getElementById('date').value,heure:document.getElementById('heure').value,tz:tz,lieu:lieu||null};
     currentName=nom.replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase()||'carte';
     render.innerHTML=currentSvg;
     out.style.display='block';
@@ -780,6 +804,25 @@ document.getElementById('print3').addEventListener('click',()=>{
   const w=window.open('','_blank');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte du groupe</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{width:210mm;height:auto;display:block}</style></head><body>'+groupe+'</body></html>');
   w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+});
+
+// ---- capture de l'e-mail ----
+const fe=document.getElementById('fe'), errE=document.getElementById('err-e'), okE=document.getElementById('ok-e');
+fe.addEventListener('submit', async (e)=>{
+  e.preventDefault(); errE.textContent='';
+  const email=document.getElementById('e-email').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ errE.textContent='E-mail invalide.'; return; }
+  if(!document.getElementById('e-consent').checked){ errE.textContent='Il faut cocher la case pour recevoir la carte.'; return; }
+  const d=derniereCarte||{};
+  try{
+    const r=await fetch('/api/capture',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,consent:true,source:d.type?'carte-calculee':'site',card:d,
+        name:d.nom||null,birth_date:d.date||null,birth_time:d.heure||null,tz:d.tz||null,place:d.lieu||null})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw new Error(j.error||'envoi refuse');
+    fe.style.display='none'; okE.style.display='block';
+    okE.innerHTML='<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et le livret partent sur <strong>'+email.replace(/</g,'&lt;')+'</strong>. Si rien n\'arrive d\'ici la fin de journée, regarde dans les indésirables.';
+  }catch(ex){ errE.textContent='Envoi impossible : '+ex.message; }
 });
 </script>
 
