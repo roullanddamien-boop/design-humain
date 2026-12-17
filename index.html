@@ -185,6 +185,7 @@ footer li{padding:4px 0}
         <a href="#methode">La méthode</a>
         <a href="#manuel">Le manuel</a>
         <a href="#carte">Calculer une carte</a>
+        <a href="#deux">Carte à deux</a>
         <a href="#guides">Les guides</a>
         <a href="#faq">Questions</a>
       </div>
@@ -371,6 +372,75 @@ footer li{padding:4px 0}
   </div>
 </section>
 
+<section class="calc" id="deux">
+  <div class="wrap">
+    <p class="eyebrow">La carte à deux</p>
+    <h2>Ce que vos deux cartes font ensemble.</h2>
+    <p class="lead" style="margin-top:12px">Deux dates de naissance suffisent. Le calculateur réunit vos deux cartes et montre ce qui se complète, ce que vous partagez, ce qui se répète et ce qu'un seul de vous tient. Gratuit, sans inscription.</p>
+    <div class="calc-card">
+      <form id="f2" novalidate>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;grid-column:1/-1;align-items:start">
+          <div style="display:grid;gap:11px">
+            <p class="eyebrow" style="margin:0">Première personne</p>
+            <div><label for="a-nom">Prénom</label><input id="a-nom" placeholder="Camille" required></div>
+            <div><label for="a-date">Date de naissance</label><input id="a-date" type="date" required></div>
+            <div><label for="a-heure">Heure locale</label><input id="a-heure" type="time" required></div>
+            <div><label for="a-lieu">Lieu de naissance</label><input id="a-lieu" placeholder="Nîmes, France" autocomplete="off"></div>
+            <div><label for="a-tz">Fuseau horaire</label>
+              <select id="a-tz">
+                <option value="Europe/Paris" selected>Europe/Paris</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="Europe/Lisbon">Europe/Lisbon</option>
+                <option value="Europe/Brussels">Europe/Brussels</option>
+                <option value="Europe/Madrid">Europe/Madrid</option>
+                <option value="Europe/Rome">Europe/Rome</option>
+                <option value="Europe/Zurich">Europe/Zurich</option>
+                <option value="Africa/Casablanca">Africa/Casablanca</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;gap:11px">
+            <p class="eyebrow" style="margin:0">Deuxième personne</p>
+            <div><label for="b-nom">Prénom</label><input id="b-nom" placeholder="Alex" required></div>
+            <div><label for="b-date">Date de naissance</label><input id="b-date" type="date" required></div>
+            <div><label for="b-heure">Heure locale</label><input id="b-heure" type="time" required></div>
+            <div><label for="b-lieu">Lieu de naissance</label><input id="b-lieu" placeholder="Lyon, France" autocomplete="off"></div>
+            <div><label for="b-tz">Fuseau horaire</label>
+              <select id="b-tz">
+                <option value="Europe/Paris" selected>Europe/Paris</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="Europe/Lisbon">Europe/Lisbon</option>
+                <option value="Europe/Brussels">Europe/Brussels</option>
+                <option value="Europe/Madrid">Europe/Madrid</option>
+                <option value="Europe/Rome">Europe/Rome</option>
+                <option value="Europe/Zurich">Europe/Zurich</option>
+                <option value="Africa/Casablanca">Africa/Casablanca</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button type="submit">Calculer la carte à deux</button>
+      </form>
+      <div class="err" id="err2"></div>
+      <div class="hint">Le calcul réunit vos deux jeux d'activations, sans rien inventer : un canal n'apparaît que si l'une porte une porte et l'autre la seconde.</div>
+      <div class="out" id="out2">
+        <div id="render2"></div>
+        <div id="texte2" style="margin-top:18px;display:grid;gap:12px"></div>
+        <div class="tools">
+          <button id="dl2">Télécharger la carte en SVG</button>
+          <button id="print2">Imprimer en A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="about">
   <div class="wrap about-grid">
     <div class="portrait">DR</div>
@@ -470,6 +540,7 @@ footer li{padding:4px 0}
 
 <script type="module">
 import {chart, svgCard} from './chart.mjs';
+import {composite, relation, carteCompositeSvg, CNOM, texteComposite} from './composite.mjs';
 
 function tzOffsetMinutes(y,m,d,h,mi,timeZone){
   const guess = Date.UTC(y,m-1,d,h,mi);
@@ -648,6 +719,60 @@ document.getElementById('print').addEventListener('click',()=>{ if(currentSvg) w
       });
   });
 })();
+
+// ---- carte à deux ----
+const f2=document.getElementById('f2'), err2=document.getElementById('err2'), out2=document.getElementById('out2'), render2=document.getElementById('render2'), texte2=document.getElementById('texte2');
+let duo='', duoNom='carte-a-deux';
+async function personne(k){
+  const nom=document.getElementById(k+'-nom').value.trim()||(k==='a'?'Première personne':'Deuxième personne');
+  const date=document.getElementById(k+'-date').value, heure=document.getElementById(k+'-heure').value;
+  if(!date||!heure) throw new Error('il manque la date ou l\'heure de naissance de '+nom);
+  const lieu=document.getElementById(k+'-lieu').value.trim();
+  if(lieu){
+    const tz=await fuseauDuLieu(lieu);
+    if(tz){ const sel=document.getElementById(k+'-tz'); let o=Array.from(sel.options).find(x=>x.value===tz);
+      if(!o){o=document.createElement('option');o.value=tz;o.textContent=tz;sel.appendChild(o);} sel.value=tz; }
+  }
+  const tz=document.getElementById(k+'-tz').value;
+  const [y,m,d]=date.split('-').map(Number), [h,mi]=heure.split(':').map(Number);
+  const off=tzOffsetMinutes(y,m,d,h,mi,tz);
+  return chart({date:[y,m,d],hourUTC:h+mi/60-off/60,label:nom});
+}
+const bloc=(titre,chapeau,liste)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px">
+  <p class="eyebrow" style="margin:0 0 4px">${titre}</p>
+  <p style="margin:0 0 8px;font-size:14.5px;color:var(--muted);line-height:1.5">${chapeau}</p>
+  <p style="margin:0;font-size:15px;font-weight:600;letter-spacing:.3px">${liste}</p></div>`;
+f2.addEventListener('submit', async (e)=>{
+  e.preventDefault(); err2.textContent=''; out2.style.display='none';
+  try{
+    const A=await personne('a'), B=await personne('b');
+    const r=relation(A,B), c=composite(A,B);
+    duo=carteCompositeSvg(A,B,940);
+    duoNom=('carte-a-deux-'+A.label+'-'+B.label).replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase();
+    render2.innerHTML=duo;
+    const L=a=>a.length?a.map(x=>x.join('-')).join(' · '):'aucun';
+    texte2.innerHTML=
+      bloc('Ensemble',`${A.label} et ${B.label} définissent ${c.definedCentres.length} centres sur neuf ensemble (définition ${c.definition}).`,`${c.definedCentres.map(k=>CNOM[k]).join(' · ')||'aucun centre'}`)+
+      (r.electromagnetique.length?bloc('Ce qui se complète',`${r.electromagnetique.length} canal(aux) ne vivent que quand vous êtes ensemble : l'un a une porte, l'autre la seconde.`,L(r.electromagnetique)):bloc('Ce qui se complète','Aucun canal ne se forme par votre rencontre.','aucun'))+
+      (r.compagnonnage.length?bloc('Ce que vous partagez',`${r.compagnonnage.length} canal(aux) que vous avez tous les deux en entier : vous fonctionnez pareil, sans effort.`,L(r.compagnonnage)):bloc('Ce que vous partagez','Aucun canal entier en commun : sur chaque canal, l\'un apporte ce que l\'autre n\'a pas.','aucun'))+
+      (r.dominance.length?bloc('Ce qui se répète',`${r.dominance.length} porte(s) portée(s) seule(s) par vous deux : même point fixe, même angle mort.`,L(r.dominance)):bloc('Ce qui se répète','Aucune porte portée en double : vos points fixes ne se superposent pas.','aucune'))+
+      (r.compromis.length?bloc('Ce qu\'un seul tient',`${r.compromis.length} canal(aux) tenu(s) en entier par un seul : le premier entraîne, le second s\'ajuste.`,L(r.compromis)):bloc('Ce qu\'un seul tient','Aucun canal n\'est tenu en entier par un seul de vous deux.','aucun'));
+    out2.style.display='block';
+    out2.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(ex){ err2.textContent='Calcul impossible : '+ex.message; }
+});
+document.getElementById('dl2').addEventListener('click',()=>{
+  if(!duo)return;
+  const blob=new Blob([duo],{type:'image/svg+xml'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=duoNom+'.svg'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('print2').addEventListener('click',()=>{
+  if(!duo)return;
+  const w=window.open('','_blank');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte à deux</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{width:210mm;height:auto;display:block}</style></head><body>'+duo+'</body></html>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+});
 </script>
 
 </body>
