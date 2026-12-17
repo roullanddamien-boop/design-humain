@@ -495,7 +495,7 @@ footer li{padding:4px 0}
   <div class="wrap">
     <p class="eyebrow">Par e-mail</p>
     <h2>Reçois ta carte et son livret.</h2>
-    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de quatre pages qui explique comment t'en servir. Un e-mail, deux fichiers, rien d'autre, et aucun message sans rapport.</p>
+    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de quatre pages qui explique comment t'en servir. Les deux se téléchargent tout de suite : calcule ta carte juste au-dessus, laisse ton e-mail, et repars avec les fichiers.</p>
     <div class="calc-card">
       <form id="fe" novalidate style="grid-template-columns:1fr;max-width:520px">
         <div><label for="e-email">Ton e-mail</label><input id="e-email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></div>
@@ -631,6 +631,7 @@ footer li{padding:4px 0}
 import {chart, svgCard} from './chart.mjs';
 import {composite, relation, penta, carteCompositeSvg, carteGroupeSvg, CNOM, texteComposite} from './composite.mjs';
 import {QUESTIONS, repondre} from './assistant.mjs';
+import {livretHTML} from './livret.mjs';
 
 function tzOffsetMinutes(y,m,d,h,mi,timeZone){
   const guess = Date.UTC(y,m-1,d,h,mi);
@@ -843,7 +844,10 @@ fe.addEventListener('submit', async (e)=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||'envoi refuse');
     fe.style.display='none'; okE.style.display='block';
-    okE.innerHTML='<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et le livret partent sur <strong>'+email.replace(/</g,'&lt;')+'</strong>. Si rien n\'arrive d\'ici la fin de journée, regarde dans les indésirables.';
+    const dispo = !!(currentSvg && carteCourante);
+    okE.innerHTML = dispo
+      ? '<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et ton livret de quatre pages sont prêts : télécharge-les ci-dessous.'
+      : '<strong>C\'est noté.</strong> Calcule ta carte juste au-dessus (nom, date, heure, lieu) : ta carte et ton livret de quatre pages se téléchargent ensuite en un clic.';
     if(currentSvg && !okE.dataset.dl){
       okE.dataset.dl='1';
       const ze=document.createElement('div');
@@ -856,6 +860,17 @@ fe.addEventListener('submit', async (e)=>{
         a.href=URL.createObjectURL(blob); a.download=(currentName||'carte')+'.svg'; a.click(); URL.revokeObjectURL(a.href);
       });
       ze.appendChild(zb); okE.appendChild(ze);
+      const zb2=document.createElement('button');
+      zb2.type='button'; zb2.textContent='Ouvrir mon livret (4 pages)';
+      zb2.addEventListener('click',()=>{
+        if(!carteCourante) return;
+        const html=livretHTML(carteCourante,{svg:currentSvg});
+        const w=window.open('','_blank');
+        if(!w){ return; }
+        w.document.write(html); w.document.close(); w.focus();
+        okE.dataset.livret='1';
+      });
+      ze.appendChild(zb2);
     }
   }catch(ex){ errE.textContent='Envoi impossible : '+ex.message; }
 });
