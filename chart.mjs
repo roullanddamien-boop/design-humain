@@ -1,4 +1,4 @@
-import {jd, positions, gateLine} from './engine.mjs';
+import { jd, positions, gateLine, lilithLon, chironLon } from './engine.mjs';
 import {CENTRES, PALETTE, svgBodygraph} from './bodygraph.mjs';
 import {croixDe} from './croix.mjs';
 
@@ -62,7 +62,9 @@ export function chart({date, hourUTC, label}){
     cognition:COG[D.Sun.tone], environnement:ENV[D.Node.color]+' · '+vl(D.Node.tone),
     perspective:PER[P.Node.color]+' · '+vl(P.Node.tone),
     motivation:MOT[P.Sun.color]+' · '+vl(P.Sun.tone), sens:SENS[P.Sun.tone]};
-  return {label,jdBirth:jdB,jdDesign:jdD,personality:P,design:D,activatedGates:act,channels,definedCentres,
+  const lilith={personnalite:gateLine(lilithLon(jdB)),design:gateLine(lilithLon(jdD))};
+  const chiron={personnalite:gateLine(chironLon(jdB)),design:gateLine(chironLon(jdD))};
+  return {label,jdBirth:jdB,jdDesign:jdD,lilith,chiron,personality:P,design:D,activatedGates:act,channels,definedCentres,
     type,strategie,autorite,thNonSoi,profil,definition:defLabel,groups,cross,ang,crossName,vars,
     colorTone:{designSun:[D.Sun.color,D.Sun.tone],designNode:[D.Node.color,D.Node.tone],persSun:[P.Sun.color,P.Sun.tone],persNode:[P.Node.color,P.Node.tone]}};
 }
