@@ -27,6 +27,17 @@ const PROF = {
  '6':"Observer puis devenir l'exemple : trois phases dans une vie."
 };
 const CNOM = { head:"Tête", ajna:"Ajna", throat:"Gorge", g:"G", heart:"Cœur", spleen:"Rate", sacral:"Sacré", sp:"Plexus solaire", root:"Racine" };
+const CEN = {
+ head:["Des idées qui reviennent, une source stable.","La confusion, quand on te demande une idée sur commande."],
+ ajna:["Une façon de penser fixe et fiable.","Tu penses avec les idées des autres, et tu doutes."],
+ throat:["La parole et l'action disponibles.","Tu parles pour exister, ou tu te tais."],
+ g:["Une direction stable, même quand elle déplaît.","Tu cherches ta place et ton sens dans les autres."],
+ heart:["Une volonté par vagues, et des promesses tenues.","Le besoin de prouver ta valeur."],
+ spleen:["Une intuition stable, qui parle une fois.","La peur de ne pas tenir."],
+ sacral:["Une énergie constante, pour ce qui te répond.","Tu ne sais pas quand t'arrêter."],
+ sp:["Une vague émotionnelle : tu décides sur un cycle.","Tu absorbes les émotions, et tu évites la vérité."],
+ root:["Une pression constante, qui te fait avancer.","Tu subis la pression des autres."]
+};
 
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -61,6 +72,11 @@ ul{margin:0 0 3mm;padding-left:5mm;font-size:10pt;line-height:1.6}
 .bar button{font:inherit;font-size:13px;padding:9px 14px;border:0;border-radius:999px;background:#16295C;color:#FDF9F2;cursor:pointer}
 @media print{.bar{display:none}}
 .dis{font-size:8pt;color:#8A8D97;margin-top:auto;border-top:.5pt solid #D9C58F;padding-top:3mm}
+.cen{display:grid;grid-template-columns:1fr;gap:2.6mm;margin:4mm 0 0}
+.crow{border-bottom:.5pt solid #EADFC8;padding-bottom:2.2mm}
+.crow b{font-family:Georgia,serif;font-size:11.5pt;color:#1D3D91;font-weight:400}
+.crow .tag{font-size:7.5pt;letter-spacing:1.4pt;text-transform:uppercase;color:#A8831B;margin-left:2mm}
+.crow p{font-size:9.5pt;margin:1mm 0 0;line-height:1.45}
 `;
 
 export function livretHTML(c, opt={}){
@@ -73,6 +89,10 @@ export function livretHTML(c, opt={}){
   const v = c.vars || {};
   const svg = opt.svg || svgCard(c);
   const nom = c.label || opt.nom || '';
+  const ORDRE = ['head','ajna','throat','g','heart','spleen','sacral','sp','root'];
+  const setD = new Set(c.definedCentres || []);
+  const nD = setD.size;
+  const lignesC = ORDRE.map(k => `<div class="crow"><b>${CNOM[k]}</b><span class="tag">${setD.has(k) ? 'Défini' : 'Ouvert'}</span><p>${esc(setD.has(k) ? CEN[k][0] : CEN[k][1])}</p></div>`).join('');
 
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <title>Livret — ${esc(nom)}</title><style>${CSS}</style></head><body>
@@ -106,6 +126,14 @@ export function livretHTML(c, opt={}){
 </section>
 
 <section class="page">
+  <div class="k">Tes neuf centres</div>
+  <h1 style="font-size:22pt">Ce que tu portes, ce que tu prends</h1>
+  <p>Chez toi, ${nD} ${nD > 1 ? "centres sont définis" : "centre est défini"} et ${9 - nD} ${9 - nD > 1 ? "sont ouverts" : "est ouvert"}. Les centres définis sont tes moteurs stables : ils fonctionnent toujours de la même façon. Les centres ouverts sont des capteurs : ils prennent l'ambiance des autres, et c'est souvent là que tu apprends.</p>
+  <div class="cen">${lignesC}</div>
+  <div class="foot">${esc(nom)} · page 3</div>
+</section>
+
+<section class="page">
   <div class="k">Ton profil</div>
   <h1>${esc(c.profil)}</h1>
   <p>Ligne ${esc(l1)} — ${esc(PROF[l1] || '')}</p>
@@ -120,7 +148,7 @@ export function livretHTML(c, opt={}){
   <p>Centres définis : ${dc.length}. Centres ouverts : ${9 - dc.length}.</p>
   <p>Les centres définis sont tes moteurs stables : ${esc(dc.join(', ') || 'aucun')}. Les centres ouverts sont là où tu prends l'ambiance des autres : ce ne sont pas des défauts, ce sont des capteurs.</p>
   ${ch.length ? `<div class="k" style="margin-top:4mm">Tes canaux</div><ul>${ch.map(p => `<li>${p[0]}–${p[1]}</li>`).join('')}</ul>` : ''}
-  <div class="foot">${esc(nom)} · page 3</div>
+  <div class="foot">${esc(nom)} · page 4</div>
 </section>
 
 <section class="page">
