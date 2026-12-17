@@ -186,6 +186,7 @@ footer li{padding:4px 0}
         <a href="#manuel">Le manuel</a>
         <a href="#carte">Calculer une carte</a>
         <a href="#deux">Carte à deux</a>
+        <a href="#groupe">Carte du groupe</a>
         <a href="#guides">Les guides</a>
         <a href="#faq">Questions</a>
       </div>
@@ -441,6 +442,53 @@ footer li{padding:4px 0}
   </div>
 </section>
 
+<template id="tpl-membre"><div class="membre" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;align-items:end">
+  <div><label>Prénom</label><input data-k="nom" placeholder="Prénom" required></div>
+  <div><label>Naissance</label><input data-k="date" type="date" required></div>
+  <div><label>Heure locale</label><input data-k="heure" type="time" required></div>
+  <div><label>Lieu</label><input data-k="lieu" placeholder="Ville, pays" autocomplete="off"></div>
+  <div><label>Fuseau</label><select data-k="tz">
+                <option value="Europe/Paris" selected>Europe/Paris</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="Europe/Lisbon">Europe/Lisbon</option>
+                <option value="Europe/Brussels">Europe/Brussels</option>
+                <option value="Europe/Madrid">Europe/Madrid</option>
+                <option value="Europe/Rome">Europe/Rome</option>
+                <option value="Europe/Zurich">Europe/Zurich</option>
+                <option value="Africa/Casablanca">Africa/Casablanca</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+              </select></div>
+</div></template>
+
+<section class="calc" id="groupe">
+  <div class="wrap">
+    <p class="eyebrow">La carte du groupe</p>
+    <h2>Trois à cinq personnes, une carte.</h2>
+    <p class="lead" style="margin-top:12px">Une famille, une équipe, une colocation. Le calculateur réunit les cartes de trois à cinq personnes et montre ce que le groupe crée, ce que chacun porte seul et ce qu'il laisse ouvert.</p>
+    <div class="calc-card">
+      <form id="f3" novalidate>
+        <div id="membres" style="grid-column:1/-1;display:grid;gap:16px"></div>
+        <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" id="add-membre" class="ghost" style="padding:11px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit">Ajouter une personne</button>
+        </div>
+        <button type="submit">Calculer la carte du groupe</button>
+      </form>
+      <div class="err" id="err3"></div>
+      <div class="hint">Trois personnes au minimum : en dessous, la carte se lit à deux. Le calcul ne change pas la carte de chacun, il montre seulement ce que la rencontre définit.</div>
+      <div class="out" id="out3">
+        <div id="render3"></div>
+        <div id="texte3" style="margin-top:18px;display:grid;gap:12px"></div>
+        <div class="tools">
+          <button id="dl3">Télécharger la carte en SVG</button>
+          <button id="print3">Imprimer en A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="about">
   <div class="wrap about-grid">
     <div class="portrait">DR</div>
@@ -540,7 +588,7 @@ footer li{padding:4px 0}
 
 <script type="module">
 import {chart, svgCard} from './chart.mjs';
-import {composite, relation, carteCompositeSvg, CNOM, texteComposite} from './composite.mjs';
+import {composite, relation, penta, carteCompositeSvg, carteGroupeSvg, CNOM, texteComposite} from './composite.mjs';
 
 function tzOffsetMinutes(y,m,d,h,mi,timeZone){
   const guess = Date.UTC(y,m-1,d,h,mi);
@@ -617,6 +665,122 @@ document.getElementById('png').addEventListener('click',()=>{
   img.src=url;
 });
 document.getElementById('print').addEventListener('click',()=>{ if(currentSvg) window.print(); });
+// ---- carte à deux ----
+const f2=document.getElementById('f2'), err2=document.getElementById('err2'), out2=document.getElementById('out2'), render2=document.getElementById('render2'), texte2=document.getElementById('texte2');
+let duo='', duoNom='carte-a-deux';
+async function personne(k){
+  const nom=document.getElementById(k+'-nom').value.trim()||(k==='a'?'Première personne':'Deuxième personne');
+  const date=document.getElementById(k+'-date').value, heure=document.getElementById(k+'-heure').value;
+  if(!date||!heure) throw new Error('il manque la date ou l\'heure de naissance de '+nom);
+  const lieu=document.getElementById(k+'-lieu').value.trim();
+  if(lieu){
+    const tz=await fuseauDuLieu(lieu);
+    if(tz){ const sel=document.getElementById(k+'-tz'); let o=Array.from(sel.options).find(x=>x.value===tz);
+      if(!o){o=document.createElement('option');o.value=tz;o.textContent=tz;sel.appendChild(o);} sel.value=tz; }
+  }
+  const tz=document.getElementById(k+'-tz').value;
+  const [y,m,d]=date.split('-').map(Number), [h,mi]=heure.split(':').map(Number);
+  const off=tzOffsetMinutes(y,m,d,h,mi,tz);
+  return chart({date:[y,m,d],hourUTC:h+mi/60-off/60,label:nom});
+}
+const bloc=(titre,chapeau,liste)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px">
+  <p class="eyebrow" style="margin:0 0 4px">${titre}</p>
+  <p style="margin:0 0 8px;font-size:14.5px;color:var(--muted);line-height:1.5">${chapeau}</p>
+  <p style="margin:0;font-size:15px;font-weight:600;letter-spacing:.3px">${liste}</p></div>`;
+f2.addEventListener('submit', async (e)=>{
+  e.preventDefault(); err2.textContent=''; out2.style.display='none';
+  try{
+    const A=await personne('a'), B=await personne('b');
+    const r=relation(A,B), c=composite(A,B);
+    duo=carteCompositeSvg(A,B,940);
+    duoNom=('carte-a-deux-'+A.label+'-'+B.label).replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase();
+    render2.innerHTML=duo;
+    const L=a=>a.length?a.map(x=>x.join('-')).join(' · '):'aucun';
+    texte2.innerHTML=
+      bloc('Ensemble',`${A.label} et ${B.label} définissent ${c.definedCentres.length} centres sur neuf ensemble (définition ${c.definition}).`,`${c.definedCentres.map(k=>CNOM[k]).join(' · ')||'aucun centre'}`)+
+      (r.electromagnetique.length?bloc('Ce qui se complète',`${r.electromagnetique.length} canal(aux) ne vivent que quand vous êtes ensemble : l'un a une porte, l'autre la seconde.`,L(r.electromagnetique)):bloc('Ce qui se complète','Aucun canal ne se forme par votre rencontre.','aucun'))+
+      (r.compagnonnage.length?bloc('Ce que vous partagez',`${r.compagnonnage.length} canal(aux) que vous avez tous les deux en entier : vous fonctionnez pareil, sans effort.`,L(r.compagnonnage)):bloc('Ce que vous partagez','Aucun canal entier en commun : sur chaque canal, l\'un apporte ce que l\'autre n\'a pas.','aucun'))+
+      (r.dominance.length?bloc('Ce qui se répète',`${r.dominance.length} porte(s) portée(s) seule(s) par vous deux : même point fixe, même angle mort.`,L(r.dominance)):bloc('Ce qui se répète','Aucune porte portée en double : vos points fixes ne se superposent pas.','aucune'))+
+      (r.compromis.length?bloc('Ce qu\'un seul tient',`${r.compromis.length} canal(aux) tenu(s) en entier par un seul : le premier entraîne, le second s\'ajuste.`,L(r.compromis)):bloc('Ce qu\'un seul tient','Aucun canal n\'est tenu en entier par un seul de vous deux.','aucun'));
+    out2.style.display='block';
+    out2.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(ex){ err2.textContent='Calcul impossible : '+ex.message; }
+});
+document.getElementById('dl2').addEventListener('click',()=>{
+  if(!duo)return;
+  const blob=new Blob([duo],{type:'image/svg+xml'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=duoNom+'.svg'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('print2').addEventListener('click',()=>{
+  if(!duo)return;
+  const w=window.open('','_blank');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte à deux</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{width:210mm;height:auto;display:block}</style></head><body>'+duo+'</body></html>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+});
+
+// ---- carte du groupe ----
+const f3=document.getElementById('f3'), err3=document.getElementById('err3'), out3=document.getElementById('out3'), render3=document.getElementById('render3'), texte3=document.getElementById('texte3');
+const membres=document.getElementById('membres'), tplMembre=document.getElementById('tpl-membre');
+let groupe='', groupeNom='carte-du-groupe';
+function ajouterMembre(){
+  if(membres.children.length>=5) return;
+  membres.appendChild(tplMembre.content.cloneNode(true));
+}
+ajouterMembre(); ajouterMembre(); ajouterMembre();
+document.getElementById('add-membre').addEventListener('click', ajouterMembre);
+async function carteDuBloc(el){
+  const v=k=>{const x=el.querySelector('[data-k="'+k+'"]');return x?x.value.trim():'';};
+  const nom=v('nom')||'Sans nom', date=v('date'), heure=v('heure');
+  if(!date||!heure) throw new Error('il manque la date ou l\'heure de naissance de '+nom);
+  const lieu=v('lieu');
+  if(lieu){
+    const tz=await fuseauDuLieu(lieu);
+    if(tz){ const sel=el.querySelector('[data-k="tz"]'); let o=Array.from(sel.options).find(x=>x.value===tz);
+      if(!o){o=document.createElement('option');o.value=tz;o.textContent=tz;sel.appendChild(o);} sel.value=tz; }
+  }
+  const tz=v('tz')||'Europe/Paris';
+  const [y,m,d]=date.split('-').map(Number), [h,mi]=heure.split(':').map(Number);
+  const off=tzOffsetMinutes(y,m,d,h,mi,tz);
+  return chart({date:[y,m,d],hourUTC:h+mi/60-off/60,label:nom});
+}
+f3.addEventListener('submit', async (e)=>{
+  e.preventDefault(); err3.textContent=''; out3.style.display='none';
+  try{
+    const blocs=Array.from(membres.children);
+    if(blocs.length<3) throw new Error('trois personnes au minimum');
+    const charts=[]; for(const b of blocs) charts.push(await carteDuBloc(b));
+    const noms=charts.map(c=>c.label);
+    const g=penta(charts);
+    groupe=carteGroupeSvg(charts,940);
+    groupeNom=('carte-du-groupe-'+noms.join('-')).replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase();
+    render3.innerHTML=groupe;
+    const el=g.details.filter(d=>d.mode==='électromagnétique');
+    const ent=g.details.filter(d=>d.mode==='porté en entier');
+    const part=g.details.filter(d=>d.mode==='à moitié');
+    const det=a=>a.map(d=>d.canal+' ('+d.porteurs.map(i=>noms[i]).join(' + ')+')').join(' · ');
+    texte3.innerHTML=
+      bloc('Ensemble',`${noms.length} personnes, ${g.definedCentres.length} centres définis ensemble (définition ${g.definition}).`,`${g.definedCentres.map(k=>CNOM[k]).join(' · ')||'aucun centre'}`)+
+      (el.length?bloc('Canaux nés de la rencontre',`${el.length} canal(aux) qu'aucune de ces personnes ne porte seule : le groupe les crée, et ils s'éteignent quand il se sépare.`,det(el)):bloc('Canaux nés de la rencontre','Aucun canal ne naît de la rencontre : tout ce que le groupe définit est déjà porté en entier par quelqu\'un.','aucun'))+
+      (ent.length?bloc('Portés en entier par une personne',`${ent.length} canal(aux) tenus par une seule personne : le groupe les tient pour acquis, et c'est à elle qu'on demande, sans le dire, de les assumer.`,det(ent)):bloc('Portés en entier par une personne','Aucun canal n\'est tenu en entier par une seule personne.','aucun'))+
+      (part.length?bloc('Restés à moitié',`${part.length} canal(aux) que le groupe touche sans les définir : une zone que personne ne tient, où les rôles se cherchent.`,part.map(d=>d.canal).join(' · ')):bloc('Restés à moitié','Rien ne reste en suspens : tout ce que le groupe touche, quelqu\'un le définit en entier.','aucun'))+
+      bloc('Ce que chacun apporte en propre',"Des portes que personne d'autre ne porte : c'est la part irremplaçable de chacun dans ce groupe.",g.apport.map(a=>noms[a.index]+' : '+a.portesUniques.length+' portes').join(' · '));
+    out3.style.display='block';
+    out3.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(ex){ err3.textContent='Calcul impossible : '+ex.message; }
+});
+document.getElementById('dl3').addEventListener('click',()=>{
+  if(!groupe)return;
+  const a=document.createElement('a');
+  const blob=new Blob([groupe],{type:'image/svg+xml'});
+  a.href=URL.createObjectURL(blob); a.download=groupeNom+'.svg'; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById('print3').addEventListener('click',()=>{
+  if(!groupe)return;
+  const w=window.open('','_blank');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte du groupe</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{width:210mm;height:auto;display:block}</style></head><body>'+groupe+'</body></html>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
+});
 </script>
 
 <!-- Commande : les données de naissance sont demandées avant le paiement -->
@@ -720,59 +884,6 @@ document.getElementById('print').addEventListener('click',()=>{ if(currentSvg) w
   });
 })();
 
-// ---- carte à deux ----
-const f2=document.getElementById('f2'), err2=document.getElementById('err2'), out2=document.getElementById('out2'), render2=document.getElementById('render2'), texte2=document.getElementById('texte2');
-let duo='', duoNom='carte-a-deux';
-async function personne(k){
-  const nom=document.getElementById(k+'-nom').value.trim()||(k==='a'?'Première personne':'Deuxième personne');
-  const date=document.getElementById(k+'-date').value, heure=document.getElementById(k+'-heure').value;
-  if(!date||!heure) throw new Error('il manque la date ou l\'heure de naissance de '+nom);
-  const lieu=document.getElementById(k+'-lieu').value.trim();
-  if(lieu){
-    const tz=await fuseauDuLieu(lieu);
-    if(tz){ const sel=document.getElementById(k+'-tz'); let o=Array.from(sel.options).find(x=>x.value===tz);
-      if(!o){o=document.createElement('option');o.value=tz;o.textContent=tz;sel.appendChild(o);} sel.value=tz; }
-  }
-  const tz=document.getElementById(k+'-tz').value;
-  const [y,m,d]=date.split('-').map(Number), [h,mi]=heure.split(':').map(Number);
-  const off=tzOffsetMinutes(y,m,d,h,mi,tz);
-  return chart({date:[y,m,d],hourUTC:h+mi/60-off/60,label:nom});
-}
-const bloc=(titre,chapeau,liste)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px">
-  <p class="eyebrow" style="margin:0 0 4px">${titre}</p>
-  <p style="margin:0 0 8px;font-size:14.5px;color:var(--muted);line-height:1.5">${chapeau}</p>
-  <p style="margin:0;font-size:15px;font-weight:600;letter-spacing:.3px">${liste}</p></div>`;
-f2.addEventListener('submit', async (e)=>{
-  e.preventDefault(); err2.textContent=''; out2.style.display='none';
-  try{
-    const A=await personne('a'), B=await personne('b');
-    const r=relation(A,B), c=composite(A,B);
-    duo=carteCompositeSvg(A,B,940);
-    duoNom=('carte-a-deux-'+A.label+'-'+B.label).replace(/[^a-zA-Z0-9-_]+/g,'-').toLowerCase();
-    render2.innerHTML=duo;
-    const L=a=>a.length?a.map(x=>x.join('-')).join(' · '):'aucun';
-    texte2.innerHTML=
-      bloc('Ensemble',`${A.label} et ${B.label} définissent ${c.definedCentres.length} centres sur neuf ensemble (définition ${c.definition}).`,`${c.definedCentres.map(k=>CNOM[k]).join(' · ')||'aucun centre'}`)+
-      (r.electromagnetique.length?bloc('Ce qui se complète',`${r.electromagnetique.length} canal(aux) ne vivent que quand vous êtes ensemble : l'un a une porte, l'autre la seconde.`,L(r.electromagnetique)):bloc('Ce qui se complète','Aucun canal ne se forme par votre rencontre.','aucun'))+
-      (r.compagnonnage.length?bloc('Ce que vous partagez',`${r.compagnonnage.length} canal(aux) que vous avez tous les deux en entier : vous fonctionnez pareil, sans effort.`,L(r.compagnonnage)):bloc('Ce que vous partagez','Aucun canal entier en commun : sur chaque canal, l\'un apporte ce que l\'autre n\'a pas.','aucun'))+
-      (r.dominance.length?bloc('Ce qui se répète',`${r.dominance.length} porte(s) portée(s) seule(s) par vous deux : même point fixe, même angle mort.`,L(r.dominance)):bloc('Ce qui se répète','Aucune porte portée en double : vos points fixes ne se superposent pas.','aucune'))+
-      (r.compromis.length?bloc('Ce qu\'un seul tient',`${r.compromis.length} canal(aux) tenu(s) en entier par un seul : le premier entraîne, le second s\'ajuste.`,L(r.compromis)):bloc('Ce qu\'un seul tient','Aucun canal n\'est tenu en entier par un seul de vous deux.','aucun'));
-    out2.style.display='block';
-    out2.scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(ex){ err2.textContent='Calcul impossible : '+ex.message; }
-});
-document.getElementById('dl2').addEventListener('click',()=>{
-  if(!duo)return;
-  const blob=new Blob([duo],{type:'image/svg+xml'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download=duoNom+'.svg'; a.click(); URL.revokeObjectURL(a.href);
-});
-document.getElementById('print2').addEventListener('click',()=>{
-  if(!duo)return;
-  const w=window.open('','_blank');
-  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte à deux</title><style>@page{size:A4 portrait;margin:0}body{margin:0}svg{width:210mm;height:auto;display:block}</style></head><body>'+duo+'</body></html>');
-  w.document.close(); w.focus(); setTimeout(()=>w.print(),400);
-});
 </script>
 
 </body>
