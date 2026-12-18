@@ -186,18 +186,18 @@ import {svgBodygraph} from './bodygraph.mjs';
 const CNOM={head:'Tête',ajna:'Ajna',throat:'Gorge',g:'G',heart:'Cœur',spleen:'Rate',sacral:'Sacré',sp:'Plexus solaire',root:'Racine'};
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const dateLisible=d=>new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
-function graph(c,alt){ return '<svg viewBox="300 20 330 742" role="img" aria-label="'+esc(alt)+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:300px;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px">'+svgBodygraph(c)+'</svg>'; }
+function graph(c,alt){ return "<svg viewBox='300 20 330 742' role='img' aria-label='"+esc(alt)+"' xmlns='http://www.w3.org/2000/svg' style='width:100%;max-width:300px;height:auto;background:#fff;border:1px solid #E5DAC4;border-radius:10px'>"+svgBodygraph(c)+'</svg>'; }
 
 const t0=ciel(new Date());
 document.getElementById('cielQuand').textContent='Relevé du '+dateLisible(t0.instant)+', heure de ton appareil.';
 let rows='';
-for(const k of TPLANETS){ const g=t0.gates[k]; rows+='<tr><td><strong>'+esc(TPNOM[k])+'</strong></td><td>'+g.gate+'.'+g.line+'</td><td>'+esc(GATE_NAMES[g.gate])+'</td></tr>'; }
+for(const k of TPLANETS){ const g=t0.gates[k]; rows+="<tr><td><strong>"+esc(TPNOM[k])+'</strong></td><td>'+g.gate+'.'+g.line+'</td><td>'+esc(GATE_NAMES[g.gate])+'</td></tr>'; }
 document.querySelector('#cielTable tbody').innerHTML=rows;
 document.getElementById('cielCanaux').innerHTML = t0.channels.length
-  ? t0.channels.map(c=>'<strong>'+c[0]+'–'+c[1]+'</strong> — '+esc(GATE_NAMES[c[0]])+' et '+esc(GATE_NAMES[c[1]])).join('<br>')
-  : 'Aucun canal complet : aucune paire de portes d'un même canal n'est allumée en même temps. Le ciel active des portes isolées.';
+  ? t0.channels.map(c=>"<strong>"+c[0]+'–'+c[1]+'</strong> — '+esc(GATE_NAMES[c[0]])+' et '+esc(GATE_NAMES[c[1]])).join('<br>')
+  : 'Aucun canal complet : aucune paire de portes d’un même canal n’est allumée en même temps. Le ciel active des portes isolées.';
 document.getElementById('cielCentres').innerHTML = t0.centres.length
-  ? t0.centres.map(c=>'<strong>'+esc(CNOM[c])+'</strong>').join(', ')
+  ? t0.centres.map(c=>"<strong>"+esc(CNOM[c])+'</strong>').join(', ')
   : 'Aucun : sans canal complet, aucun centre ne se referme.';
 const fg=document.getElementById('cielGraphe');
 fg.innerHTML=graph(grapheCiel(t0),'Le ciel du moment');
@@ -245,35 +245,35 @@ f.addEventListener('submit', async (e)=>{
     const t=ciel(new Date());
     const s=surLaCarte(c,t);
     const touchees=s.touches.filter(x=>x.chezToi);
-    let h2='<p class="sous">Ta carte : <strong>'+esc(c.type)+'</strong> · autorité <strong>'+esc(c.autorite)+'</strong> · profil <strong>'+esc(c.profil)+'</strong> · '+c.definedCentres.length+' centres définis</p>';
+    let h2="<p class='sous'>Ta carte : <strong>"+esc(c.type)+'</strong> · autorité <strong>'+esc(c.autorite)+'</strong> · profil <strong>'+esc(c.profil)+'</strong> · '+c.definedCentres.length+' centres définis</p>';
     h2+='<h3>Les portes de ta carte allumées par le ciel</h3>';
     if(touchees.length){
-      h2+='<p class="texte">'+touchees.length+' porte'+(touchees.length>1?'s':'')+' sur les '+c.activatedGates.length+' de ta carte :</p><ul style="margin:0 0 16px;padding-left:20px;font-size:15.5px">';
+      h2+="<p class='texte'>"+touchees.length+' porte'+(touchees.length>1?'s':'')+' sur les '+c.activatedGates.length+' de ta carte :</p><ul style="margin:0 0 16px;padding-left:20px;font-size:15.5px">';
       for(const x of touchees) h2+='<li><strong>'+x.gate+'</strong> · '+esc(x.nom)+' — par '+esc(x.nomPlanete)+', ligne '+x.ligne+(x.memeLigne?' (la même ligne que toi : ce thème est déjà le tien)':'')+'</li>';
       h2+='</ul>';
     } else {
-      h2+='<p class="texte">Aucune. Le ciel ne touche aujourd'hui aucune des portes de ta carte : ce n'est pas un jour où le dehors parle de toi.</p>';
+      h2+="<p class='texte'>Aucune. Le ciel ne touche aujourd’hui aucune des portes de ta carte : ce n’est pas un jour où le dehors parle de toi.</p>";
     }
     h2+='<h3>Les canaux à toi que le ciel tient</h3>';
     if(s.tenus.length){
-      h2+='<p class="texte">'+s.tenus.map(x=>'<strong>'+x.canal+'</strong> (porte '+x.portes.join(' et ')+')').join(' · ')+'. Ce que tu sais déjà faire est renforcé : c'est le moment de t'en servir.</p>';
+      h2+="<p class='texte'>"+s.tenus.map(x=>'<strong>'+x.canal+'</strong> (porte '+x.portes.join(' et ')+')').join(' · ')+'. Ce que tu sais déjà faire est renforcé : c’est le moment de t’en servir.</p>';
     } else {
-      h2+='<p class="texte">Aucun. Aucune porte allumée par le ciel ne tombe sur un de tes canaux aujourd'hui.</p>';
+      h2+="<p class='texte'>Aucun. Aucune porte allumée par le ciel ne tombe sur un de tes canaux aujourd’hui.</p>";
     }
     h2+='<h3>Les canaux que le ciel complète</h3>';
     if(s.nouveaux.length){
-      h2+='<p class="texte">'+s.nouveaux.map(x=>'<strong>'+x[0]+'–'+x[1]+'</strong> ('+esc(GATE_NAMES[x[0]])+' / '+esc(GATE_NAMES[x[1]])+')').join(' · ')+'.</p>';
+      h2+="<p class='texte'>"+s.nouveaux.map(x=>'<strong>'+x[0]+'–'+x[1]+'</strong> ('+esc(GATE_NAMES[x[0]])+' / '+esc(GATE_NAMES[x[1]])+')').join(' · ')+'.</p>';
     } else {
-      h2+='<p class="texte">Aucun : le ciel ne complète aucun canal sur ta carte en ce moment.</p>';
+      h2+="<p class='texte'>Aucun : le ciel ne complète aucun canal sur ta carte en ce moment.</p>";
     }
     h2+='<h3>Les centres définis temporairement</h3>';
     if(s.gagnes.length){
-      h2+='<p class="texte">'+s.gagnes.map(x=>'<strong>'+esc(CNOM[x])+'</strong>').join(', ')+'. '+(s.gagnes.length>1?'Ces centres sont ouverts chez toi':'Ce centre est ouvert chez toi')+' : tant que le ciel les tient, tu sens passer une énergie qui n'est pas la tienne. Tu peux la vivre sans la prendre pour toi.</p>';
+      h2+="<p class='texte'>"+s.gagnes.map(x=>'<strong>'+esc(CNOM[x])+'</strong>').join(', ')+'. '+(s.gagnes.length>1?'Ces centres sont ouverts chez toi':'Ce centre est ouvert chez toi')+' : tant que le ciel les tient, tu sens passer une énergie qui n’est pas la tienne. Tu peux la vivre sans la prendre pour toi.</p>';
     } else {
-      h2+='<p class="texte">Aucun. Les centres définis restent exactement ceux de ta carte : rien ne se referme aujourd'hui.</p>';
+      h2+="<p class='texte'>Aucun. Les centres définis restent exactement ceux de ta carte : rien ne se referme aujourd’hui.</p>";
     }
-    h2+='<p class="usage">Le ciel du moment est celui de '+dateLisible(t.instant)+'. Il change : la Lune passe à une autre porte en quelques heures.</p>';
-    h2+='<div class="graphes"><figure class="graphe">'+graph(c,'Ta carte')+'<figcaption>Ta carte</figcaption></figure><figure class="graphe">'+graph(grapheCiel(t),'Le ciel du moment')+'<figcaption>Le ciel en ce moment</figcaption></figure></div>';
+    h2+="<p class='usage'>Le ciel du moment est celui de "+dateLisible(t.instant)+'. Il change : la Lune passe à une autre porte en quelques heures.</p>';
+    h2+="<div class='graphes'><figure class='graphe'>"+graph(c,'Ta carte')+"<figcaption>Ta carte</figcaption></figure><figure class='graphe'>"+graph(grapheCiel(t),'Le ciel en ce moment')+"<figcaption>Le ciel en ce moment</figcaption></figure></div>";
     out.innerHTML=h2;
     out.style.display='block';
     out.scrollIntoView({behavior:'smooth',block:'start'});
