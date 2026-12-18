@@ -194,7 +194,7 @@ f.addEventListener('submit', async (e)=>{
     const dt=new Date(Date.UTC(r.dateUTC.annee, r.dateUTC.mois-1, r.dateUTC.jour, r.dateUTC.h, r.dateUTC.minutes));
     const quand=new Intl.DateTimeFormat('fr-FR',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);
     const c=r.carte, ch=r.change;
-    let x="<p class='sous'>Le Soleil revient à sa position natale le "+esc(quand)+" (heure de "+esc(tz.replace('_',' '))+").</p>";
+    let x="<p class='sous'>Le Soleil revient à sa position natale le "+esc(quand)+" (heure de "+esc(tz.split('/').pop().replace(/_/g,' '))+").</p>";
     x+="<p class='texte'>Ce jour-là, la carte complète donne : <strong>"+esc(c.type)+"</strong>, autorité <strong>"+esc(c.autorite)+"</strong>, profil <strong>"+esc(c.profil)+"</strong>, croix <strong>"+esc(c.cross)+"</strong>, "+c.definedCentres.length+" centres définis.</p>";
     const lignes=[['Type',natal.type,c.type],['Autorité',natal.autorite,c.autorite],['Profil',natal.profil,c.profil],['Croix',natal.cross,c.cross],['Centres',natal.definedCentres.map(k=>CNOM[k]).join(', '),c.definedCentres.map(k=>CNOM[k]).join(', ')],['Canaux',natal.channels.map(a=>a.join('-')).join(', '),c.channels.map(a=>a.join('-')).join(', ')]];
     x+="<h3>Ce qui change par rapport à ta carte</h3><table><thead><tr><th></th><th>Ta carte natale</th><th>Le retour "+annee+"</th></tr></thead><tbody>";
@@ -203,7 +203,7 @@ f.addEventListener('submit', async (e)=>{
     const diffs=[];
     if(ch.type) diffs.push('le type'); if(ch.autorite) diffs.push("l'autorité"); if(ch.profil) diffs.push('le profil');
     x+='<h3>Lecture rapide</h3>';
-    x+='<p class="texte">'+(diffs.length? "Cette année, "+diffs.join(', ')+' diffèrent de ta carte natale — ce sont des repères du climat de l’année, pas un changement de ta nature.' : "Le type, l'autorité et le profil sont identiques à ta carte natale cette année : la trame reste la même, ce sont les centres et les canaux qui bougent.")+'</p>';
+    x+='<p class="texte">'+(diffs.length? "Cette année, "+(diffs.length>1? diffs.slice(0,-1).join(', ')+' et '+diffs[diffs.length-1] : diffs[0])+' diffèrent de ta carte natale — ce sont des repères du climat de l’année, pas un changement de ta nature.' : "Le type, l'autorité et le profil sont identiques à ta carte natale cette année : la trame reste la même, ce sont les centres et les canaux qui bougent.")+'</p>';
     if(ch.centresGagnes.length) x+='<p class="texte">Centres qui se définissent : '+ch.centresGagnes.map(k=>'<strong>'+esc(CNOM[k])+'</strong>').join(', ')+'.</p>';
     if(ch.centresPerdus.length) x+='<p class="texte">Centres qui lâchent : '+ch.centresPerdus.map(k=>'<strong>'+esc(CNOM[k])+'</strong>').join(', ')+'.</p>';
     if(!ch.centresGagnes.length && !ch.centresPerdus.length) x+='<p class="texte">Aucun centre ne change : la carte de l’année a la même ossature que la tienne.</p>';
