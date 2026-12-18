@@ -112,6 +112,25 @@ export async function onRequest(context) {
       return json({ ok: true });
     }
 
+    // ---- public: etat d'une commande, e-mail et date de naissance
+    if (path === 'commande-etat' && method === 'GET') {
+      const mail = String(url.searchParams.get('email') || '').trim().toLowerCase();
+      const jour = String(url.searchParams.get('date') || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: 'E-mail invalide' }, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return json({ error: 'Date attendue au format AAAA-MM-JJ' }, 400);
+      try {
+        const rows = await env.DB.prepare('SELECT produit, paid, delivered, created_at FROM commandes WHERE email = ? AND birth_date = ? ORDER BY created_at DESC LIMIT 5').bind(mail, jour).all();
+        const liste = (rows.results || []).map(function (r) {
+          return {
+            produit: r.produit,
+            etat: r.delivered ? 'envoyee' : (r.paid ? 'en-preparation' : 'attente-paiement'),
+            jour: new Date(r.created_at).toISOString().slice(0, 10)
+          };
+        });
+        return json({ commandes: liste });
+      } catch (e) { return json({ commandes: [] }); }
+    }
+
     // ---- auth
     if (path === 'signup' && method === 'POST') {
       const { email, password } = await request.json();
