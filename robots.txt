@@ -1,4 +1,4 @@
-# Design Humain — robots
+# Design Humain - robots.txt
 User-agent: *
 Allow: /
 
