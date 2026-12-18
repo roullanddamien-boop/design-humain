@@ -90,8 +90,8 @@ export const QUESTIONS = [
     let x = "Ton retour solaire tombe le " + d.jour + " " + MOIS[d.mois - 1] + " " + d.annee + ", à " + d.h + " h " + String(d.minutes).padStart(2, '0') + " (heure universelle). Ce jour-là, le Soleil revient exactement à sa position natale : c’est ta nouvelle année, lue sur une carte complète comparée à la tienne.";
     if (!ch.type && !ch.autorite && !ch.profil && !ch.croix) x += " Ni type, ni autorité, ni profil, ni croix ne changent : l’année se lit comme une continuité, pas comme une rupture.";
     else x += " Ce qui bouge : " + [ch.type ? "le type" : "", ch.autorite ? "l’autorité" : "", ch.profil ? "le profil" : "", ch.croix ? "la croix" : ""].filter(Boolean).join(", ") + ".";
-    if (ch.centresGagnes.length) x += " Le ciel du retour referme " + ch.centresGagnes.map(k => centre(k)).join(", ") + ", ouvert chez toi le reste de l’année.";
-    if (ch.centresPerdus.length) x += " Il laisse ouverts " + ch.centresPerdus.map(k => centre(k)).join(", ") + ", que tu portes d’habitude.";
+    if (ch.centresGagnes.length) x += " Le ciel du retour referme " + ch.centresGagnes.map(k => centre(k)).join(", ") + ", ouvert" + (ch.centresGagnes.length > 1 ? "s" : "") + " chez toi le reste de l’année.";
+    if (ch.centresPerdus.length) x += " Il laisse ouvert" + (ch.centresPerdus.length > 1 ? "s" : "") + " " + ch.centresPerdus.map(k => centre(k)).join(", ") + ", que tu portes d’habitude.";
     if (ch.canauxGagnes.length) x += " Canaux qui apparaissent : " + ch.canauxGagnes.join(", ") + ".";
     if (ch.canauxPerdus.length) x += " Canaux qui s’effacent : " + ch.canauxPerdus.join(", ") + ".";
     x += " Le retour colore l’année, il ne te change pas : ta carte reste ta carte.";
