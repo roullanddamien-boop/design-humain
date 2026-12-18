@@ -520,21 +520,21 @@ footer li{padding:4px 0}
 
 <section class="calc" id="email">
   <div class="wrap">
-    <p class="eyebrow">Par e-mail</p>
-    <h2>Reçois ta carte et son livret.</h2>
-    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de cinq pages qui explique comment t'en servir. Les deux se téléchargent tout de suite : calcule ta carte juste au-dessus, laisse ton e-mail, et repars avec les fichiers.</p>
+    <p class="eyebrow">Gratuit</p>
+    <h2>Ta carte et son livret, tout de suite.</h2>
+    <p class="lead" style="margin-top:12px">Ta carte en version imprimable et le livret de quatre pages qui explique comment t'en servir. Les deux se téléchargent immédiatement : calcule ta carte juste au-dessus, laisse ton e-mail, et repars avec les fichiers. Ton e-mail sert à garder ta carte de côté et à te recontacter à son sujet, rien d'autre.</p>
     <div class="calc-card">
       <form id="fe" novalidate style="grid-template-columns:1fr;max-width:520px">
         <div><label for="e-email">Ton e-mail</label><input id="e-email" type="email" placeholder="prenom@exemple.fr" autocomplete="email" required></div>
         <div style="display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--muted);line-height:1.45">
           <input id="e-consent" type="checkbox" required style="width:auto;margin-top:3px">
-          <label for="e-consent" style="margin:0;font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">J'accepte de recevoir ma carte et le livret par e-mail. Mes données sont supprimées sur simple demande.</label>
+          <label for="e-consent" style="margin:0;font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)">J'accepte que mon e-mail soit conservé avec ma carte, pour être recontacté à son sujet. Mes données sont supprimées sur simple demande.</label>
         </div>
-        <button type="submit">Recevoir ma carte</button>
+        <button type="submit">Enregistrer ma carte</button>
       </form>
       <div class="err" id="err-e"></div>
       <div id="ok-e" style="display:none;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.5"></div>
-      <div class="hint">Si tu as déjà calculé ta carte sur cette page, elle part avec l'e-mail : tu n'as pas à ressaisir ta date de naissance.</div>
+      <div class="hint">Si tu as déjà calculé ta carte sur cette page, elle est enregistrée avec ton e-mail : tu n'as pas à ressaisir ta date de naissance.</div>
     </div>
   </div>
 </section>
@@ -670,7 +670,7 @@ footer li{padding:4px 0}
           <li><a href="#methode">La méthode</a></li>
           <li><a href="#manuel">Le manuel</a></li>
           <li><a href="#carte">Le calculateur</a></li>
-          <li><a href="#email">Recevoir ma carte</a></li>
+          <li><a href="#email">Ta carte et ton livret</a></li>
           <li><a href="types.html">Les cinq types</a></li>
           <li><a href="centres.html">Les neuf centres</a></li>
           <li><a href="canaux.html">Les 36 canaux</a></li>
@@ -919,8 +919,8 @@ fe.addEventListener('submit', async (e)=>{
     fe.style.display='none'; okE.style.display='block';
     const dispo = !!(currentSvg && carteCourante);
     okE.innerHTML = dispo
-      ? '<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et ton livret de cinq pages sont prêts : télécharge-les ci-dessous.'
-      : '<strong>C\'est noté.</strong> Calcule ta carte juste au-dessus (nom, date, heure, lieu) : ta carte et ton livret de cinq pages se téléchargent ensuite en un clic.';
+      ? '<strong>C\'est noté.</strong> Ta carte'+(d.type?' ('+d.type+', autorité '+String(d.autorite||'').toLowerCase()+')':'')+' et ton livret de quatre pages sont prêts : télécharge-les ci-dessous.'
+      : '<strong>C\'est noté.</strong> Calcule ta carte juste au-dessus (nom, date, heure, lieu) : ta carte et ton livret de quatre pages se téléchargent ensuite en un clic.';
     if(currentSvg && !okE.dataset.dl){
       okE.dataset.dl='1';
       const ze=document.createElement('div');
@@ -934,7 +934,7 @@ fe.addEventListener('submit', async (e)=>{
       });
       ze.appendChild(zb); okE.appendChild(ze);
       const zb2=document.createElement('button');
-      zb2.type='button'; zb2.textContent='Ouvrir mon livret (5 pages)';
+      zb2.type='button'; zb2.textContent='Ouvrir mon livret (4 pages)';
       zb2.addEventListener('click',()=>{
         if(!carteCourante) return;
         const html=livretHTML(carteCourante,{svg:currentSvg});
