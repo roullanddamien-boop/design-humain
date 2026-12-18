@@ -1,6 +1,7 @@
 // assistant.mjs — l'assistant de lecture du site.
 // Chaque réponse est écrite à partir de la carte calculée : aucun modèle externe, rien d'inventé.
 import { CNOM } from './composite.mjs';
+import { ciel, surLaCarte, GATE_NAMES } from './transit.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -59,7 +60,22 @@ export const QUESTIONS = [
     " La méthode est simple. Calcule les deux bornes de ce que tu sais — par exemple 8 h et 10 h — et compare les deux cartes." +
     " Si elles sont identiques, l'incertitude ne change rien : ta carte est fiable. Si seul le profil change, lis les deux descriptions et garde celle que tu reconnais dans ta façon d'avancer." +
     " Si l'autorité change, c'est l'expérience qui tranche : décides-tu dans l'instant, au ventre, ou après avoir laissé passer une vague émotionnelle ?" +
-    " L'heure exacte figure sur ton acte de naissance, à demander gratuitement à la mairie de ta commune de naissance. Le détail de la démarche est sur la page consacrée à l'heure de naissance." }
+    " L'heure exacte figure sur ton acte de naissance, à demander gratuitement à la mairie de ta commune de naissance. Le détail de la démarche est sur la page consacrée à l'heure de naissance." },
+  { id:'transit', q:"Et le ciel aujourd'hui, il me fait quoi ?", k:['transit','du ciel','le ciel','planetes','astres'],
+  a: c => { const t = ciel(new Date()); const sole = t.gates.Sun, lune = t.gates.Moon;
+    let x = "Le ciel bouge, ta carte non : en ce moment le Soleil est dans la porte " + sole.gate + " (" + (GATE_NAMES[sole.gate] || '') + "), ligne " + sole.line + ", et la Lune dans la porte " + lune.gate + ", ligne " + lune.line + ".";
+    x += t.centres.length
+      ? " Le ciel referme " + t.centres.length + " centre" + (t.centres.length > 1 ? "s" : "") + " à lui seul (" + t.centres.map(k => centre(k)).join(', ') + ") : c'est rare, et cela ne compte que si " + (t.centres.length > 1 ? "ces centres sont ouverts" : "ce centre est ouvert") + " chez toi."
+      : " Aucun canal n'est complet dans le ciel : aucun centre ne se referme de l'extérieur, il n'allume que des portes isolées.";
+    if (!c || !c.activatedGates) { x += " Pour savoir ce que ce ciel allume chez toi, calcule ta carte d'abord : sans elle, un transit ne dit rien de personnel."; return x; }
+    const s = surLaCarte(c, t);
+    x += s.portesTouchees.length
+      ? " Sur ta carte, " + s.portesTouchees.length + " porte" + (s.portesTouchees.length > 1 ? "s sont allumées" : " est allumée") + " : " + s.portesTouchees.join(', ') + "."
+      : " Aucune des portes de ta carte n'est allumée en ce moment.";
+    if (s.tenus.length) x += " " + s.tenus.map(o => o.canal).join(', ') + " : " + (s.tenus.length > 1 ? "ce sont des canaux à toi, tenus, donc renforcés" : "c'est un canal à toi, tenu, donc renforcé") + ".";
+    if (s.gagnes.length) x += " Chez toi, " + s.gagnes.map(k => centre(k)).join(' et ') + " se défi" + (s.gagnes.length > 1 ? "nissent" : "nit") + " temporairement : " + (s.gagnes.length > 1 ? "ces centres sont ouverts" : "ce centre est ouvert") + " chez toi, tu sens passer une énergie qui n'est pas la tienne.";
+    x += " Rien de tout cela ne change ton type, ton autorité ni ton profil. La page sur le transit montre le détail, avec les deux graphiques.";
+    return x; } }
 ];
 
 export function repondre(texte, c) {
