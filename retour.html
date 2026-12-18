@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le retour solaire — ta carte de l'année en design humain</title>
+<meta name="description" content="Chaque année, le Soleil revient exactement à sa position de naissance. La carte de cet instant se lit comme la météo de l'année : calcule ton retour solaire, avec la date exacte et la comparaison avec ta carte natale.">
+<link rel="canonical" href="https://design-humain.pages.dev/retour.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Le retour solaire — ta carte de l'année">
+<meta property="og:description" content="La date exacte où le Soleil revient à sa position natale, et la carte de cet instant comparée à la tienne.">
+<meta property="og:url" content="https://design-humain.pages.dev/retour.html">
+<meta property="og:image" content="https://design-humain.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Damien Roulland — Ta carte, ton manuel, ton business">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://design-humain.pages.dev/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Le retour solaire, ta carte de l'année","description":"La date exacte où le Soleil revient à sa position de naissance, et la carte de cet instant comparée à la carte natale.","inLanguage":"fr","mainEntityOfPage":"https://design-humain.pages.dev/retour.html","author":{"@type":"Person","name":"Damien Roulland","url":"https://design-humain.pages.dev/"}}
+</script>
+<style>
+:root{--marine:#16295C;--or:#A8831B;--creme:#FDF9F2;--ink:#2B2B33;--muted:#6E7079;--line:#E5DAC4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--ink);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.65;font-size:16px}
+a{color:var(--marine)}
+header{background:var(--marine);color:var(--creme);padding:56px 22px 44px}
+.wrap{max-width:900px;margin:0 auto}
+.k{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#D8B65A;font-weight:600}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1.15;margin:12px 0 14px;font-weight:600}
+header p{color:#E8E4DA;max-width:680px;margin:0 0 10px}
+header a{color:#D8B65A}
+main{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+section.var{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:22px 0}
+section.var h2{font-family:Georgia,'Times New Roman',serif;font-size:25px;margin:6px 0 6px;color:var(--marine)}
+.sous{font-size:16.5px;color:#3B3D47;margin:0 0 12px;font-weight:600}
+.texte{margin:0 0 18px;font-size:15.5px}
+h3{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--or);margin:22px 0 10px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:14.5px;background:#fff}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--marine);color:var(--creme);font-weight:600;font-size:13px;letter-spacing:.4px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.val{background:var(--creme);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.val b{display:block;color:var(--marine);font-size:15px;margin-bottom:3px}
+.val span{font-size:14.5px;color:#3B3D47}
+.usage{margin-top:18px;border-left:3px solid var(--or);padding:2px 0 2px 14px;font-size:15.5px}
+.q{margin:14px 0 0;font-style:italic;color:var(--muted);font-size:15px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 6px}
+form div{display:flex;flex-direction:column}
+label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--or);font-weight:700;margin-bottom:5px}
+input,select{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+button{grid-column:1 / -1;font:inherit;font-weight:700;background:var(--marine);color:var(--creme);border:0;border-radius:9px;padding:13px 20px;cursor:pointer}
+button:hover{background:#1d3573}
+.hint{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+.err{color:#A32B2B;font-size:14px;margin-top:8px;min-height:18px}
+#out{display:none;margin-top:18px}
+.graphes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.graphe{flex:1 1 260px;max-width:330px;text-align:center}
+.graphe figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.call{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:30px 0 0}
+h2.sec{font-size:24px;margin:0 0 10px;font-family:Georgia,serif;color:var(--marine)}
+.call a.btn{display:inline-block;background:var(--marine);color:var(--creme);text-decoration:none;padding:12px 20px;border-radius:9px;font-weight:600;margin-top:8px}
+.call p{margin:0 0 8px;font-size:15.5px}
+.note{font-size:13.5px;color:var(--muted);margin-top:26px}
+ol.etapes{margin:12px 0 0;padding-left:20px;font-size:15.5px}
+ol.etapes li{margin-bottom:10px}
+footer{background:var(--marine);color:#E8E4DA;padding:34px 22px;font-size:14px}
+footer a{color:#D8B65A}
+@media(max-width:600px){h1{font-size:29px}section.var{padding:20px}table{font-size:13.5px}th,td{padding:8px}form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="k">Design humain · le retour solaire</div>
+  <h1>Ta carte de l'année commence à ta date d'anniversaire</h1>
+  <p>Une fois par an, le Soleil revient exactement à la position qu'il occupait à ta naissance. La carte de cet instant — le retour solaire — se lit comme la météo de l'année qui s'ouvre : ce qui se définit, ce qui se relâche, ce sur quoi l'année insiste.</p>
+  <p>Le calcul donne la date et l'heure exactes à la minute, puis compare cette carte à la tienne. <a href="/#carte">Calcule d'abord ta carte</a> si tu ne la connais pas.</p>
+</div></header>
+<main>
+
+<section class="var" id="retour">
+  <div class="k">Le calcul</div>
+  <h2>Ton retour solaire</h2>
+  <p class="texte">Renseigne ta date, ton heure locale et ton lieu de naissance, puis choisis l'année. Le calcul se fait dans ton navigateur ; seul le nom du lieu part chez OpenStreetMap pour trouver le fuseau.</p>
+  <form id="f">
+    <div><label for="date">Date de naissance</label><input id="date" type="date" required></div>
+    <div><label for="heure">Heure locale</label><input id="heure" type="time" required></div>
+    <div><label for="lieu">Lieu de naissance</label><input id="lieu" placeholder="Nîmes, France" autocomplete="off"></div>
+    <div><label for="tz">Fuseau horaire</label>
+      <select id="tz">
+        <option value="Europe/Paris" selected>Europe/Paris</option>
+        <option value="Europe/London">Europe/London</option>
+        <option value="Europe/Lisbon">Europe/Lisbon</option>
+        <option value="Europe/Brussels">Europe/Brussels</option>
+        <option value="Europe/Madrid">Europe/Madrid</option>
+        <option value="Europe/Rome">Europe/Rome</option>
+        <option value="Europe/Zurich">Europe/Zurich</option>
+        <option value="Africa/Casablanca">Africa/Casablanca</option>
+        <option value="America/New_York">America/New_York</option>
+        <option value="America/Los_Angeles">America/Los_Angeles</option>
+        <option value="Asia/Dubai">Asia/Dubai</option>
+      </select>
+    </div>
+    <div><label for="annee">Année du retour</label><select id="annee"></select></div>
+    <button type="submit">Calculer mon retour solaire</button>
+  </form>
+  <p class="hint">Le retour tombe autour de ton anniversaire, à quelques heures ou un jour près selon les années.</p>
+  <div class="err" id="err"></div>
+  <div id="out"></div>
+</section>
+
+<section class="var">
+  <div class="k">Ce que c'est</div>
+  <h2>Une carte, pas une prédiction</h2>
+  <div class="grille">
+    <div class="val"><b>Le même Soleil, une autre carte</b><span>Le Soleil est au même degré qu'à ta naissance, mais tout le reste du ciel a bougé. La carte du retour est donc une carte complète, avec ses centres, ses canaux, son profil et sa croix — différente de la tienne.</span></div>
+    <div class="val"><b>Elle ne remplace pas ta carte</b><span>Ton type, ton autorité et ton profil de naissance restent ta façon de fonctionner. Le retour décrit le climat de l'année, pas ta nature.</span></div>
+    <div class="val"><b>Ce qu'on y regarde</b><span>Les centres qui se définissent cette année, les canaux qui apparaissent, ceux qui lâchent, et la croix solaire du retour, qui donne le thème de l'année.</span></div>
+  </div>
+  <p class="usage">Deux écoles se croisent ici : certaines lisent le type du retour comme la tonalité de l'année, d'autres ne retiennent que les centres et les canaux. Le calcul, lui, ne change pas — seule la lecture diffère. Cette page donne la carte et les écarts, sans trancher à ta place.</p>
+</section>
+
+<section class="var">
+  <div class="k">S'en servir</div>
+  <h2>Trois gestes pour l'année</h2>
+  <ol class="etapes">
+    <li><strong>Note les centres qui se définissent.</strong> Ce sont les énergies que l'année te prête : tu les sentiras plus disponibles, sans qu'elles deviennent les tiennes.</li>
+    <li><strong>Repère les canaux qui lâchent.</strong> Ce qui était facile l'an dernier peut demander un effort cette année : ce n'est pas un recul, c'est un déplacement du décor.</li>
+    <li><strong>Relis la carte trois mois plus tard.</strong> Un retour solaire se vérifie dans le temps, pas le jour même. Ce qui s'installe, ce qui s'essouffle, ce qui revient.</li>
+  </ol>
+  <p class="q">Qu'est-ce que l'année dernière t'a appris que tu n'as pas encore utilisé ?</p>
+</section>
+
+<div class="call">
+  <h2 class="sec">Ta carte d'abord</h2>
+  <p>Le retour solaire se lit toujours par rapport à la carte natale. Sans elle, il n'y a rien à comparer.</p>
+  <a class="btn" href="/#carte">Calculer ma carte</a>
+</div>
+
+<p class="note">Pour aller plus loin : <a href="/transit.html">le transit du jour</a>, <a href="/portes.html">les 64 portes</a>, <a href="/canaux.html">les 36 canaux</a>, <a href="/centres.html">les neuf centres</a>, <a href="/croix.html">les croix</a>, <a href="/heure.html">l'heure de naissance</a>.</p>
+</main>
+<footer><div class="wrap">Cette page décrit un mode de fonctionnement et un calcul astronomique. Elle ne pose aucun diagnostic et ne remplace aucun avis médical. · <a href="/transit.html">Le transit du jour</a> · <a href="/liens.html">Les cartes à deux et de groupe</a> · <a href="/">Retour au site</a></div></footer>
+<script type="module">
+import {retourSolaire} from './retour.mjs';
+import {chart} from './chart.mjs';
+import {svgBodygraph} from './bodygraph.mjs';
+
+const CNOM={head:'Tête',ajna:'Ajna',throat:'Gorge',g:'G',heart:'Cœur',spleen:'Rate',sacral:'Sacré',sp:'Plexus solaire',root:'Racine'};
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function graph(c,alt){ return "<svg viewBox='300 20 330 742' role='img' aria-label='"+esc(alt)+"' xmlns='http://www.w3.org/2000/svg' style='width:100%;max-width:300px;height:auto;background:#fff;border:1px solid #E5DAC4;border-radius:10px'>"+svgBodygraph(c)+'</svg>'; }
+
+const selAn=document.getElementById('annee');
+const anNow=new Date().getFullYear();
+for(let a=anNow-1;a<=anNow+3;a++){ const o=document.createElement('option'); o.value=a; o.textContent=a; if(a===anNow) o.selected=true; selAn.appendChild(o); }
+
+function tzOffsetMinutes(y,m,d,h,mi,timeZone){
+  const guess=Date.UTC(y,m-1,d,h,mi);
+  const dtf=new Intl.DateTimeFormat('en-US',{timeZone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const p={}; for(const part of dtf.formatToParts(new Date(guess))) if(part.type!=='literal') p[part.type]=part.value;
+  const asTz=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+  return (asTz-guess)/60000;
+}
+async function fuseauDuLieu(q){
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+    const j=await r.json();
+    if(!Array.isArray(j)||!j.length) return null;
+    const lat=j[0].lat, lon=j[0].lon;
+    const m=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=auto&forecast_days=1');
+    const t=await m.json();
+    return (t&&t.timezone)?t.timezone:null;
+  }catch(e){ return null; }
+}
+const f=document.getElementById('f'), err=document.getElementById('err'), out=document.getElementById('out');
+f.addEventListener('submit', async (e)=>{
+  e.preventDefault(); err.textContent='';
+  try{
+    const [y,m,d]=document.getElementById('date').value.split('-').map(Number);
+    const [h,mi]=document.getElementById('heure').value.split(':').map(Number);
+    const lieu=document.getElementById('lieu').value.trim();
+    if(lieu){
+      const tzTrouve=await fuseauDuLieu(lieu);
+      if(tzTrouve){
+        const sel=document.getElementById('tz');
+        if(!Array.from(sel.options).some(o=>o.value===tzTrouve)){ const o=document.createElement('option'); o.value=tzTrouve; o.textContent=tzTrouve; sel.appendChild(o); }
+        sel.value=tzTrouve;
+      }
+    }
+    const tz=document.getElementById('tz').value;
+    const off=tzOffsetMinutes(y,m,d,h,mi,tz);
+    const natal=chart({date:[y,m,d],hourUTC:h+mi/60-off/60,label:'Ma carte'});
+    const annee=+selAn.value;
+    const r=retourSolaire(natal, annee);
+    const dt=new Date(Date.UTC(r.dateUTC.annee, r.dateUTC.mois-1, r.dateUTC.jour, r.dateUTC.h, r.dateUTC.minutes));
+    const quand=new Intl.DateTimeFormat('fr-FR',{timeZone:tz,weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);
+    const c=r.carte, ch=r.change;
+    let x="<p class='sous'>Le Soleil revient à sa position natale le "+esc(quand)+" (heure de "+esc(tz.replace('_',' '))+").</p>";
+    x+="<p class='texte'>Ce jour-là, la carte complète donne : <strong>"+esc(c.type)+"</strong>, autorité <strong>"+esc(c.autorite)+"</strong>, profil <strong>"+esc(c.profil)+"</strong>, croix <strong>"+esc(c.cross)+"</strong>, "+c.definedCentres.length+" centres définis.</p>";
+    const lignes=[['Type',natal.type,c.type],['Autorité',natal.autorite,c.autorite],['Profil',natal.profil,c.profil],['Croix',natal.cross,c.cross],['Centres',natal.definedCentres.map(k=>CNOM[k]).join(', '),c.definedCentres.map(k=>CNOM[k]).join(', ')],['Canaux',natal.channels.map(a=>a.join('-')).join(', '),c.channels.map(a=>a.join('-')).join(', ')]];
+    x+="<h3>Ce qui change par rapport à ta carte</h3><table><thead><tr><th></th><th>Ta carte natale</th><th>Le retour "+annee+"</th></tr></thead><tbody>";
+    for(const [lab,a,b] of lignes){ const diff=a!==b; x+='<tr><td><strong>'+lab+'</strong></td><td'+(diff?' style="color:#8A6A12"':'')+'>'+esc(a||'—')+'</td><td'+(diff?' style="color:#8A6A12"':'')+'>'+esc(b||'—')+'</td></tr>'; }
+    x+='</tbody></table>';
+    const diffs=[];
+    if(ch.type) diffs.push('le type'); if(ch.autorite) diffs.push("l'autorité"); if(ch.profil) diffs.push('le profil');
+    x+='<h3>Lecture rapide</h3>';
+    x+='<p class="texte">'+(diffs.length? "Cette année, "+diffs.join(', ')+' diffèrent de ta carte natale — ce sont des repères du climat de l’année, pas un changement de ta nature.' : "Le type, l'autorité et le profil sont identiques à ta carte natale cette année : la trame reste la même, ce sont les centres et les canaux qui bougent.")+'</p>';
+    if(ch.centresGagnes.length) x+='<p class="texte">Centres qui se définissent : '+ch.centresGagnes.map(k=>'<strong>'+esc(CNOM[k])+'</strong>').join(', ')+'.</p>';
+    if(ch.centresPerdus.length) x+='<p class="texte">Centres qui lâchent : '+ch.centresPerdus.map(k=>'<strong>'+esc(CNOM[k])+'</strong>').join(', ')+'.</p>';
+    if(!ch.centresGagnes.length && !ch.centresPerdus.length) x+='<p class="texte">Aucun centre ne change : la carte de l’année a la même ossature que la tienne.</p>';
+    if(ch.canauxGagnes.length) x+='<p class="texte">Canaux qui apparaissent : '+ch.canauxGagnes.map(v=>'<strong>'+v+'</strong>').join(', ')+'.</p>';
+    if(ch.canauxPerdus.length) x+='<p class="texte">Canaux qui disparaissent : '+ch.canauxPerdus.map(v=>'<strong>'+v+'</strong>').join(', ')+'.</p>';
+    x+="<div class='graphes'><figure class='graphe'>"+graph(natal,'Ta carte natale')+"<figcaption>Ta carte natale</figcaption></figure><figure class='graphe'>"+graph(c,'Le retour solaire '+annee)+"<figcaption>Le retour solaire "+annee+"</figcaption></figure></div>";
+    out.innerHTML=x; out.style.display='block'; out.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(ex){ err.textContent='Calcul impossible : '+ex.message; }
+});
+</script>
+</body>
+</html>
