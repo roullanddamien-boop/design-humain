@@ -2,6 +2,7 @@
 // Chaque réponse est écrite à partir de la carte calculée : aucun modèle externe, rien d'inventé.
 import { CNOM } from './composite.mjs';
 import { ciel, surLaCarte, GATE_NAMES } from './transit.mjs';
+import { retourSolaire } from './retour.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -75,7 +76,27 @@ export const QUESTIONS = [
     if (s.tenus.length) x += " " + s.tenus.map(o => o.canal).join(', ') + " : " + (s.tenus.length > 1 ? "ce sont des canaux à toi, tenus, donc renforcés" : "c'est un canal à toi, tenu, donc renforcé") + ".";
     if (s.gagnes.length) x += " Chez toi, " + s.gagnes.map(k => centre(k)).join(' et ') + " se défi" + (s.gagnes.length > 1 ? "nissent" : "nit") + " temporairement : " + (s.gagnes.length > 1 ? "ces centres sont ouverts" : "ce centre est ouvert") + " chez toi, tu sens passer une énergie qui n'est pas la tienne.";
     x += " Rien de tout cela ne change ton type, ton autorité ni ton profil. La page sur le transit montre le détail, avec les deux graphiques.";
-    return x; } }
+    return x; } },
+  { id:'retour', q:"Et mon retour solaire, c’est quand ?", k:['retour solaire','retour du soleil','anniversaire','nouvelle annee'],
+  a: c => {
+    if (!c || !c.personality || !c.personality.Sun) return "Le retour solaire est l’instant où le Soleil revient exactement à la place qu’il occupait à ta naissance : c’est ta nouvelle année, lue sur une carte complète comparée à la tienne. Il faut ta carte pour le calculer, le calculateur est en haut de cette page.";
+    const now = new Date();
+    let annee = now.getUTCFullYear();
+    let r = retourSolaire(c, annee);
+    const t = Date.UTC(r.dateUTC.annee, r.dateUTC.mois - 1, r.dateUTC.jour, r.dateUTC.h, r.dateUTC.minutes);
+    if (t < now.getTime()) { annee += 1; r = retourSolaire(c, annee); }
+    const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const d = r.dateUTC, ch = r.change;
+    let x = "Ton retour solaire tombe le " + d.jour + " " + MOIS[d.mois - 1] + " " + d.annee + ", à " + d.h + " h " + String(d.minutes).padStart(2, '0') + " (heure universelle). Ce jour-là, le Soleil revient exactement à sa position natale : c’est ta nouvelle année, lue sur une carte complète comparée à la tienne.";
+    if (!ch.type && !ch.autorite && !ch.profil && !ch.croix) x += " Ni type, ni autorité, ni profil, ni croix ne changent : l’année se lit comme une continuité, pas comme une rupture.";
+    else x += " Ce qui bouge : " + [ch.type ? "le type" : "", ch.autorite ? "l’autorité" : "", ch.profil ? "le profil" : "", ch.croix ? "la croix" : ""].filter(Boolean).join(", ") + ".";
+    if (ch.centresGagnes.length) x += " Le ciel du retour referme " + ch.centresGagnes.map(k => centre(k)).join(", ") + ", ouvert chez toi le reste de l’année.";
+    if (ch.centresPerdus.length) x += " Il laisse ouverts " + ch.centresPerdus.map(k => centre(k)).join(", ") + ", que tu portes d’habitude.";
+    if (ch.canauxGagnes.length) x += " Canaux qui apparaissent : " + ch.canauxGagnes.join(", ") + ".";
+    if (ch.canauxPerdus.length) x += " Canaux qui s’effacent : " + ch.canauxPerdus.join(", ") + ".";
+    x += " Le retour colore l’année, il ne te change pas : ta carte reste ta carte.";
+    return x;
+  } }
 ];
 
 export function repondre(texte, c) {
