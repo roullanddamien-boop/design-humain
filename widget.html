@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Calcule ta carte Design Humain</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -41,10 +42,10 @@ button:disabled{opacity:.5}
   </form>
   <div class="res" id="res">
     <div id="render"></div>
-    <label for="email" style="margin-top:14px">Ton e-mail pour recevoir ton manuel</label>
+    <label for="email" style="margin-top:14px">Ton e-mail pour être recontacté au sujet de ta carte</label>
     <input id="email" type="email" placeholder="camille@exemple.fr">
-    <div class="consent"><input type="checkbox" id="consent"><span>J'accepte de recevoir mon manuel et les informations de Damien Roulland. Je peux me désinscrire à tout moment.</span></div>
-    <button id="send">Recevoir mon manuel</button>
+    <div class="consent"><input type="checkbox" id="consent"><span>J'accepte d'être recontacté au sujet de ma carte. Mes données sont supprimées sur simple demande.</span></div>
+    <button id="send">Envoyer</button>
     <div class="msg" id="msg2"></div>
   </div>
 </div>
@@ -77,7 +78,7 @@ $('#f').addEventListener('submit', e => {
 $('#send').addEventListener('click', async () => {
   $('#msg2').textContent = '';
   if(!$('#email').value.trim()){ $('#msg2').textContent = 'Indique ton e-mail.'; return; }
-  if(!$('#consent').checked){ $('#msg2').textContent = 'Coche la case pour recevoir ton manuel.'; return; }
+  if(!$('#consent').checked){ $('#msg2').textContent = 'Coche la case pour continuer.'; return; }
   $('#send').disabled = true;
   try{
     const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
@@ -87,7 +88,7 @@ $('#send').addEventListener('click', async () => {
     })});
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || 'Envoi impossible');
-    $('#msg2').className = 'msg ok'; $('#msg2').textContent = 'C’est noté. Tu recevras ton manuel par e-mail.';
+    $('#msg2').className = 'msg ok'; $('#msg2').textContent = 'C’est noté. On te recontacte à cette adresse.';
   }catch(ex){ $('#msg2').className = 'msg'; $('#msg2').textContent = ex.message; $('#send').disabled = false; }
 });
 </script>
