@@ -53,7 +53,13 @@ export const QUESTIONS = [
 { id:'penta', q:"C'est quoi le Penta ?", k:['penta','carte du groupe','cinq personnes','trois personnes'],
   a: c => "À partir de trois personnes, un groupe forme une carte à part : elle ne dit pas qui vous êtes chacun, elle dit ce que la rencontre définit." +
     " On y lit quatre choses : les canaux qui n'existent chez personne et qui apparaissent à plusieurs, ceux que tu portes seul et que tu continues de porter pour le groupe, ceux qui restent à moitié et qui demandent un accord explicite, et les centres que le groupe définit alors qu'ils sont ouverts chez chacun." +
-    " C'est l'outil le plus concret pour une famille, une équipe ou une colocation : il déplace la question du chef vers celle de qui porte quoi. La carte du groupe, sur cette page, le calcule pour trois à cinq personnes." }
+    " C'est l'outil le plus concret pour une famille, une équipe ou une colocation : il déplace la question du chef vers celle de qui porte quoi. La carte du groupe, sur cette page, le calcule pour trois à cinq personnes." },
+{ id:'heure', q:"Et si je ne connais pas mon heure de naissance ?", k:['heure de naissance','heure exacte','acte de naissance','naissance','fuseau','minute'],
+  a: c => "Ne prends pas midi par défaut sans le dire : quelques heures changent parfois le profil, l'autorité et cinq variables sur six." +
+    " La méthode est simple. Calcule les deux bornes de ce que tu sais — par exemple 8 h et 10 h — et compare les deux cartes." +
+    " Si elles sont identiques, l'incertitude ne change rien : ta carte est fiable. Si seul le profil change, lis les deux descriptions et garde celle que tu reconnais dans ta façon d'avancer." +
+    " Si l'autorité change, c'est l'expérience qui tranche : décides-tu dans l'instant, au ventre, ou après avoir laissé passer une vague émotionnelle ?" +
+    " L'heure exacte figure sur ton acte de naissance, à demander gratuitement à la mairie de ta commune de naissance. Le détail de la démarche est sur la page consacrée à l'heure de naissance." }
 ];
 
 export function repondre(texte, c) {
