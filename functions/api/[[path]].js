@@ -131,6 +131,37 @@ export async function onRequest(context) {
       } catch (e) { return json({ commandes: [] }); }
     }
 
+    // ---- webhook Stripe : la commande passe en payée toute seule
+    if (path === 'stripe' && method === 'POST') {
+      const secret = env.STRIPE_WEBHOOK_SECRET;
+      if (!secret) return json({ error: 'Webhook non configuré' }, 503);
+      const brut = await request.text();
+      const sig = request.headers.get('stripe-signature') || '';
+      const parts = {};
+      for (const morceau of sig.split(',')) { const i = morceau.indexOf('='); if (i > 0) parts[morceau.slice(0, i)] = morceau.slice(i + 1); }
+      const t = Number(parts.t || 0);
+      if (!t || Math.abs(Date.now() / 1000 - t) > 300) return json({ error: 'Horodatage invalide' }, 400);
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(t + '.' + brut)));
+      if (mac !== parts.v1) return json({ error: 'Signature invalide' }, 400);
+      let ev = {};
+      try { ev = JSON.parse(brut || '{}'); } catch (e) { return json({ error: 'Corps illisible' }, 400); }
+      if (ev.type !== 'checkout.session.completed') return json({ received: true, ignore: ev.type || null });
+      const session = (ev.data && ev.data.object) || {};
+      const det = session.customer_details || {};
+      const mail = String(det.email || session.customer_email || '').trim().toLowerCase();
+      const montant = Number(session.amount_total || 0);
+      const produit = montant >= 7700 ? 'manuel' : 'guide';
+      if (!mail) return json({ received: true, commande: null });
+      try {
+        const ligne = await env.DB.prepare('SELECT id FROM commandes WHERE email = ? AND paid = 0 ORDER BY created_at DESC LIMIT 1').bind(mail).first();
+        if (!ligne) return json({ received: true, commande: null });
+        await env.DB.prepare('UPDATE commandes SET paid = 1, produit = ?, note = ? WHERE id = ?')
+          .bind(produit, 'payée par Stripe (' + (montant / 100) + ' €)', ligne.id).run();
+        return json({ received: true, commande: ligne.id });
+      } catch (e) { return json({ received: true, erreur: String(e && e.message || e) }); }
+    }
+
     // ---- auth
     if (path === 'signup' && method === 'POST') {
       const { email, password } = await request.json();
