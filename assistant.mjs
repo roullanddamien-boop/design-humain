@@ -4,6 +4,7 @@ import { CNOM } from './composite.mjs';
 import { ciel, surLaCarte, GATE_NAMES } from './transit.mjs';
 import { retourSolaire } from './retour.mjs';
 import { CANAUX_TXT } from './canaux-txt.mjs';
+import { clesDe } from './cles.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -43,7 +44,20 @@ export const QUESTIONS = [
 { id:'variables', q:'À quoi servent mes variables ?', k:['variable','determination','environnement','perspective','motivation','cognition','fleche'],
   a: c => { const v = c.vars || {}; return "Tes variables décrivent le corps, pas la personnalité." + (v.determination ? ' Ta détermination est ' + v.determination + '.' : '') + (v.environnement ? ' Ton environnement est ' + v.environnement + '.' : '') + (v.perspective ? ' Ta perspective est ' + v.perspective + '.' : '') + (v.motivation ? ' Ta motivation est ' + v.motivation + '.' : '') + (v.sens ? ' Ton sens est ' + v.sens + '.' : '') + " Ton environnement est un des réglages les plus concrets de la carte : change-le, et tu verras la différence avant de changer quoi que ce soit d'autre."; } },
 { id:'genes', q:'Quelles sont mes clés génétiques ?', k:['gene','cle','cles','ombre','don','siddhi','perle','sequence'],
-  a: c => "Tes clés se lisent sur les onze sphères, à partir de tes activations : Life's Work sur ton Soleil conscient, Évolution sur ton Soleil inconscient, Rayonnement sur ton Nœud Nord, But sur ton Nœud Sud, puis les sphères d'attraction, de vocation et de culture." + " Chaque clé a trois états, l'ombre, le don et le siddhi, et une ligne qui dit comment tu la vis. Ta Séquence de la Perle décrit ce que tu laisses : c'est la partie la plus utile pour un positionnement, parce qu'elle parle de ce qui reste quand tu as fini de travailler." },
+  a: c => {
+    const S = clesDe(c);
+    const cle = k => k.sphere + ' ' + k.gate + '.' + k.line + ' : ' + k.ombre + ' → ' + k.don;
+    const lw = S.find(k => k.sphere === "Life's Work");
+    const act = S.filter(k => k.sequence === 'Activation');
+    const venus = S.filter(k => k.sequence === 'Vénus');
+    const perle = S.filter(k => k.sequence === 'Perle');
+    return "Tes clés se lisent sur onze sphères, prises sur tes activations, chacune avec sa ligne." +
+      (act.length ? " D'abord tes quatre sphères d'Activation, ce que tu es : " + act.map(cle).join(' ; ') + '.' : '') +
+      (venus.length ? ' Puis celles de Vénus, ce qui t\'attire et te fait fuir : ' + venus.map(cle).join(' ; ') + '.' : '') +
+      (perle.length ? " Enfin ta Séquence de la Perle, ce que tu laisses : " + perle.map(cle).join(' ; ') + ". C'est la plus utile pour un positionnement : elle parle de ce qui reste quand tu as fini de travailler." : '') +
+      " Chaque clé a trois états : l'ombre, où elle se subit ; le don, où elle devient une compétence ; le siddhi, où elle ne demande plus rien." +
+      (lw ? " Commence par ta Life's Work, porte " + lw.gate + '.' + lw.line + " : c'est ce que tu es venu faire, donc ce que tu vends sans le savoir." : '');
+  } },
 { id:'nonsoi', q:"C'est quoi le non-soi ?", k:['non-soi','non soi','frustration','amertume','colere','deception'],
   a: c => "Le non-soi est le signal qui te prévient que tu t'es écarté de toi. Chez toi, c'est SIG.".replace('SIG', (c.type && c.type.indexOf('Générateur') === 0) ? 'la frustration' : c.type === 'Projecteur' ? "l'amertume" : c.type === 'Manifesteur' ? 'la colère' : 'la déception') + " Il n'est pas à supprimer, il est à écouter tôt : trente secondes de frustration au bon moment évitent trois mois d'épuisement. La question utile n'est pas pourquoi je suis frustré, mais qu'est-ce que je viens d'accepter sans que ça me réponde." },
 { id:'vente', q:'Comment vendre sans me forcer ?', k:['vend','vente','prospecter','pitch','convaincre','offre'],
