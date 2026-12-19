@@ -5,6 +5,7 @@ import { ciel, surLaCarte, GATE_NAMES } from './transit.mjs';
 import { retourSolaire } from './retour.mjs';
 import { CANAUX_TXT } from './canaux-txt.mjs';
 import { clesDe } from './cles.mjs';
+import { PORTES_COURT } from './portes.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -148,8 +149,44 @@ export const QUESTIONS = [
   } }
 ];
 
+const PL_NAMES = { Sun: 'Soleil', Earth: 'Terre', Node: 'nœud Nord', SouthNode: 'nœud Sud', Moon: 'Lune', Mercury: 'Mercure', Venus: 'Vénus', Mars: 'Mars', Jupiter: 'Jupiter', Saturn: 'Saturne', Uranus: 'Uranus', Neptune: 'Neptune', Pluto: 'Pluton' };
+
+// Une porte précise : « porte 25 », « la porte 25.3 », « gate 25 ».
+function repondrePorte(g, c) {
+  const p = PORTES_COURT[g];
+  if (!p) return null;
+  const ou = [];
+  if (c) for (const [voie, mot] of [['personality', 'conscient'], ['design', 'inconscient']]) {
+    for (const pl of Object.keys(PL_NAMES)) {
+      const a = c[voie] && c[voie][pl];
+      if (a && Number(a.gate) === g) ou.push(PL_NAMES[pl] + ' ' + mot + ', ligne ' + a.line);
+    }
+  }
+  let x = 'Porte ' + g + ' — ' + p.n + '. Ombre : ' + p.o + ' ; don : ' + p.d + ' ; siddhi : ' + p.s + '. ' + p.t;
+  if (!c) x += ' Calcule ta carte en haut de cette page pour savoir si elle est activée chez toi.';
+  else if (ou.length) x += ' Chez toi, elle est activée : ' + ou.join(' ; ') + '. C’est une énergie qui t’est donnée : tu n’as pas à la fabriquer, seulement à ne pas la laisser travailler depuis son ombre.';
+  else x += ' Elle n’est pas activée dans ta carte : c’est une porte ouverte, que tu colores des autres et du transit. Tu la vis surtout quand quelqu’un qui la porte est là. Rien à porter pour toi.';
+  return x;
+}
+
+// Un canal précis : « canal 5-15 », « canal 10 et 20 ».
+function repondreCanal(a, b, c) {
+  const cle = CANAUX_TXT[a + '-' + b] ? a + '-' + b : CANAUX_TXT[b + '-' + a] ? b + '-' + a : null;
+  if (!cle) return null;
+  const defini = !!(c && c.channels && c.channels.some(ch => String(ch[0]) + '-' + String(ch[1]) === cle || String(ch[1]) + '-' + String(ch[0]) === cle));
+  let x = 'Canal ' + cle + ' — ' + CANAUX_TXT[cle] + ' ';
+  if (!c) x += 'Calcule ta carte en haut de cette page pour savoir s’il est défini chez toi.';
+  else if (defini) x += 'Chez toi il est défini : tu le portes en permanence, c’est une compétence stable que tu ne perds pas.';
+  else x += 'Chez toi il n’est pas défini : tu l’empruntes quand tu es avec quelqu’un qui le porte, puis tu le rends. Ce n’est pas une pièce à toi.';
+  return x;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
+  if (mc) { const r = repondreCanal(+mc[1], +mc[2], c); if (r) return { id: 'canal-' + mc[1] + '-' + mc[2], question: 'Canal ' + mc[1] + '-' + mc[2], texte: r }; }
+  const mp = t.match(/\b(?:porte|gate)\s*(?:n\s*[°o]\s*)?(\d{1,2})(?:\s*[.,]\s*(\d))?\b/);
+  if (mp) { const r = repondrePorte(+mp[1], c); if (r) return { id: 'porte-' + mp[1], question: 'Porte ' + mp[1], texte: r }; }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
     let s = 0;
