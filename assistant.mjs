@@ -3,6 +3,7 @@
 import { CNOM } from './composite.mjs';
 import { ciel, surLaCarte, GATE_NAMES } from './transit.mjs';
 import { retourSolaire } from './retour.mjs';
+import { CANAUX_TXT } from './canaux-txt.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -51,7 +52,7 @@ export const QUESTIONS = [
   a: c => { const ch = (c.channels || []); const liste = ch.slice(0, 6).map(x => x[0] + '-' + x[1]).join(', ');
     return "Un canal, c'est deux portes reliées : quand les deux sont activées, le centre entre elles se définit et la compétence devient stable." +
       (ch.length ? (ch.length > 1 ? " Chez toi, " + ch.length + " canaux sont complets : " : " Chez toi, un seul canal est complet : ") + liste + (ch.length > 6 ? ", et d'autres" : "") + "." : " Chez toi, aucun canal n'est complet : tes centres restent ouverts, et c'est justement là que tu prends l'état des autres.") +
-      " Un canal ne se travaille pas, il se nomme : c'est ce que tu mets dans ta présentation, pas ce que tu expliques à l'intérieur. Si tu dois le justifier, tu n'as pas encore trouvé le mot du client."; } },
+      " Un canal ne se travaille pas, il se nomme : c'est ce que tu mets dans ta présentation, pas ce que tu expliques à l'intérieur. Si tu dois le justifier, tu n'as pas encore trouvé le mot du client." + ch.slice(0, 2).map(function (x) { const t = CANAUX_TXT[x[0] + '-' + x[1]]; return t ? ' Le canal ' + x[0] + '-' + x[1] + ' : ' + t : ''; }).join(''); } },
 { id:'portes', q:"Quelles portes sont activées chez moi ?", k:['porte','portes','activation','activations','mes portes'],
   a: c => {
     const ACTS = ['Sun','Earth','Node','SouthNode','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
