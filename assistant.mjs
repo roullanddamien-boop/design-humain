@@ -52,6 +52,32 @@ export const QUESTIONS = [
     return "Un canal, c'est deux portes reliées : quand les deux sont activées, le centre entre elles se définit et la compétence devient stable." +
       (ch.length ? (ch.length > 1 ? " Chez toi, " + ch.length + " canaux sont complets : " : " Chez toi, un seul canal est complet : ") + liste + (ch.length > 6 ? ", et d'autres" : "") + "." : " Chez toi, aucun canal n'est complet : tes centres restent ouverts, et c'est justement là que tu prends l'état des autres.") +
       " Un canal ne se travaille pas, il se nomme : c'est ce que tu mets dans ta présentation, pas ce que tu expliques à l'intérieur. Si tu dois le justifier, tu n'as pas encore trouvé le mot du client."; } },
+{ id:'portes', q:"Quelles portes sont activées chez moi ?", k:['porte','portes','activation','activations','mes portes'],
+  a: c => {
+    const ACTS = ['Sun','Earth','Node','SouthNode','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+    const vues = [];
+    for (const p of ACTS) for (const voie of ['personality','design']) {
+      const x = c[voie] && c[voie][p];
+      if (x && !vues.some(y => y.g === x.gate)) vues.push({ g: x.gate, l: x.line, nom: GATE_NAMES[x.gate] || '' });
+    }
+    const liste = vues.slice(0, 8).map(v => v.g + (v.nom ? ' ' + v.nom : '')).join(', ');
+    const sun = c.personality && c.personality.Sun;
+    return "Ta carte active " + vues.length + " portes différentes : " + liste + (vues.length > 8 ? ', et ' + (vues.length - 8) + " autres" : '') + "." +
+      (sun ? " Celle qui compte le plus pour te présenter est la " + sun.gate + " " + (GATE_NAMES[sun.gate] || '') + ", ligne " + sun.line + " : c'est ce que tu montres sans y penser, donc ce que les gens viennent chercher chez toi." : '') +
+      " Une porte ne se récite pas : elle se reconnaît dans une scène vécue. Prends celle qui te parle, cherche un moment de la semaine dernière où elle s'est exprimée, et garde cette scène comme preuve plutôt qu'une définition." +
+      " Le détail des 64 portes et de leurs six lignes est sur la page des portes."; } },
+{ id:'centres', q:"Ça veut dire quoi, un centre défini ou ouvert ?", k:['centre','centres','defini','défini','ouvert','ouverts','definis'],
+  a: c => {
+    const FONC = { head:'la pression des questions', ajna:'la façon de penser et de trier', throat:'la parole et la mise en mots', g:'l’identité et la direction', heart:'la volonté et le rapport à la valeur', spleen:'l’instinct et la vigilance', sacral:'l’énergie de travail et le plaisir', sp:'l’émotion et le climat relationnel', root:'la pression du temps et de l’urgence' };
+    const def = (c.definedCentres || []).slice();
+    const tous = Object.keys(FONC);
+    const ouv = tous.filter(k => !def.includes(k));
+    const nomD = def.map(k => (k === 'g' ? 'G' : centre(k).toLowerCase())).join(', ');
+    const nomO = ouv.map(k => (k === 'g' ? 'G' : centre(k).toLowerCase())).join(', ');
+    return (def.length ? "Chez toi, " + (def.length > 1 ? def.length + " centres sont définis : " + nomD + ". " : "un centre est défini : " + nomD + ". ") + "Ce sont des fonctions stables, celles que tu peux vendre sans effort : elles tournent même quand tu ne t'en occupes pas." : "Aucun centre n'est défini chez toi : tout passe par la relation, et ta force est justement de sentir les autres.") +
+      (ouv.length ? " Les autres sont ouverts (" + nomO + ") : là, tu prends l'état de la pièce et tu l'amplifies. " : "") +
+      " En pratique, un centre ouvert n'est pas un défaut à corriger : c'est un lieu où tu as besoin de vérifier avant de conclure, parce que ce que tu ressens à cet endroit vient souvent de l'extérieur." +
+      " Ce qui se vend, ce sont les centres définis ; ce qui s'explique, ce sont les ouverts."; } },
 { id:'penta', q:"C'est quoi le Penta ?", k:['penta','carte du groupe','cinq personnes','trois personnes'],
   a: c => "À partir de trois personnes, un groupe forme une carte à part : elle ne dit pas qui vous êtes chacun, elle dit ce que la rencontre définit." +
     " On y lit quatre choses : les canaux qui n'existent chez personne et qui apparaissent à plusieurs, ceux que tu portes seul et que tu continues de porter pour le groupe, ceux qui restent à moitié et qui demandent un accord explicite, et les centres que le groupe définit alors qu'ils sont ouverts chez chacun." +
