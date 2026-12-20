@@ -19,6 +19,7 @@ import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
 import { repondreNombre } from './nombres.mjs';
 import { repondreLire } from './lire.mjs';
+import { repondreSignature } from './signature.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -343,6 +344,9 @@ export function repondre(texte, c) {
   // Comment lire sa carte, par où commencer : le mode d'emploi de la lecture, dans l'ordre.
   const rlire = repondreLire(tc, c);
   if (rlire) return { id: 'lire', question: 'Comment lire sa carte', texte: rlire };
+  // La signature et le thème (non-soi) d'un type, et les questions de ressenti qui leur correspondent.
+  const rsig = repondreSignature(tc, c);
+  if (rsig) return { id: 'signature', question: 'La signature et le thème', texte: rsig };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
