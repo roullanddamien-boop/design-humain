@@ -9,6 +9,7 @@ import { PORTES_COURT } from './portes.mjs';
 import { CENTRES } from './centres.mjs';
 import { TYPES } from './types.mjs';
 import { AUTORITES } from './autorites.mjs';
+import { PROFILS } from './profils.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -264,6 +265,17 @@ function repondreAutorite(cle, c) {
   return s;
 }
 
+
+// Un profil précis : « c'est quoi le profil 3/6 ? », « le 5/1 ».
+function repondreProfil(code, c) {
+  const x = PROFILS[code];
+  if (!x) return null;
+  let s = x.nom + '. ' + x.intro + ' Au travail : ' + x.travail + ' L’erreur classique : ' + x.erreur + ' La question à te poser : ' + x.question;
+  if (c && c.profil) s += String(c.profil) === code ? ' C’est ton profil.' : ' Toi, ton profil est ' + c.profil + '.';
+  else s += ' Calcule ta carte en haut de cette page pour connaître le tien.';
+  return s;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
@@ -298,6 +310,15 @@ export function repondre(texte, c) {
       const r = repondreAutorite(cle, c);
       if (r) return { id: 'autorite-' + cle, question: AUTORITES[cle].nom, texte: r };
       break;
+    }
+  }
+  // Un profil précis : un code valide parmi les douze, et une phrase qui parle bien du profil.
+  const mprof = tc.match(/\b([1-6])\s*[\/-]\s*([1-6])\b/);
+  if (mprof) {
+    const code = mprof[1] + '/' + mprof[2];
+    if (PROFILS[code]) {
+      const surLeProfil = /\bprofil\b/.test(tc) || tc.trim().length <= 15 || /\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|definition|defini|reconnait|etre)\b/.test(tc);
+      if (surLeProfil) { const r = repondreProfil(code, c); if (r) return { id: 'profil-' + code, question: 'Profil ' + code, texte: r }; }
     }
   }
   let best = null, score = 0;
