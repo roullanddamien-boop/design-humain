@@ -14,6 +14,7 @@ import { VARIABLES } from './variables.mjs';
 import { repondreCroix } from './croixes.mjs';
 import { repondreLigne } from './lignes.mjs';
 import { repondreLien } from './liens.mjs';
+import { repondreSphere } from './spheres.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -323,6 +324,9 @@ export function repondre(texte, c) {
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
+  // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
+  const rsp = repondreSphere(tc, c);
+  if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
