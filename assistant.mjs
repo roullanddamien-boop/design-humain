@@ -27,6 +27,7 @@ import { repondreCouleur } from './couleurs.mjs';
 import { repondreDessin } from './dessin.mjs';
 import { repondrePorteDef } from './porte.mjs';
 import { repondreStrategie } from './strategie.mjs';
+import { repondreAutoriteGenerale } from './autorite.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -419,6 +420,8 @@ export function repondre(texte, c) {
     if (surLaVariable) { const r = repondreVariable(cle, c); if (r) return { id: 'variable-' + cle, question: VARIABLES[cle].nom, texte: r }; }
     break;
   }
+  // L'autorité en général, quand aucun nom précis n'a été reconnu plus haut.
+  if (/\bautorite\b/.test(tc)) { const rgen = repondreAutoriteGenerale(c); if (rgen) return { id: 'autorite', question: "L'autorité", texte: rgen }; }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
     let s = 0;
