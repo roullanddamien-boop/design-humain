@@ -13,6 +13,7 @@ import { PROFILS } from './profils.mjs';
 import { VARIABLES } from './variables.mjs';
 import { repondreCroix } from './croixes.mjs';
 import { repondreLigne } from './lignes.mjs';
+import { repondreLien } from './liens.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -319,6 +320,9 @@ export function repondre(texte, c) {
   // Une ligne précise (1 à 6) ou les six lignes : après les portes, pour ne pas prendre « porte 25 ligne 3 ».
   const rl = repondreLigne(tc, c);
   if (rl) return { id: 'ligne', question: 'Ligne', texte: rl };
+  // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
+  const rlien = repondreLien(tc);
+  if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
