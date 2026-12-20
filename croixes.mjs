@@ -64,7 +64,8 @@ export function repondreCroix(tc, c) {
   if (trouves.length === 1) {
     const e = trouves[0];
     let s = fiche(e);
-    if (c && c.cross && norm(c.cross).replace(/ /g, '').includes(e.complet)) s += " C'est la tienne.";
+    const themeComplet = norm(e.nom.replace(/^Croix /, '')).replace(/ /g, '');
+    if (c && c.cross && norm(c.cross).replace(/ /g, '').includes(themeComplet)) s += " C'est la tienne.";
     return s;
   }
   if (trouves.length > 1 && new Set(trouves.map(e => e.nom)).size === 1) {
