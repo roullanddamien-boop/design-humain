@@ -23,6 +23,7 @@ import { repondreSignature } from './signature.mjs';
 import { repondreDefinition } from './definitions.mjs';
 import { repondrePersonnalite } from './personnalite.mjs';
 import { repondrePlanete } from './planetes.mjs';
+import { repondreCouleur } from './couleurs.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -338,6 +339,9 @@ export function repondre(texte, c) {
   // Les planètes : ce que chacune régit dans une porte, et où elle tombe sur la carte du visiteur.
   const rpl = repondrePlanete(tc, c);
   if (rpl) return { id: 'planete', question: 'Les planètes', texte: rpl };
+  // Les couleurs, les tons et les bases d'une ligne, et les variables qui en sortent.
+  const rco = repondreCouleur(tc, c);
+  if (rco) return { id: 'couleur', question: 'Couleurs, tons et bases', texte: rco };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
