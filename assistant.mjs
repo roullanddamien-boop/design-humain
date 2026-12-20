@@ -18,6 +18,7 @@ import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
 import { repondreNombre } from './nombres.mjs';
+import { repondreLire } from './lire.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -339,6 +340,9 @@ export function repondre(texte, c) {
   // Les questions de nombre : combien de types, de centres, de canaux… (avant le score, où « combien » attire la réponse prix).
   const rnb = repondreNombre(tc);
   if (rnb) return { id: 'nombre', question: 'Les nombres du design humain', texte: rnb };
+  // Comment lire sa carte, par où commencer : le mode d'emploi de la lecture, dans l'ordre.
+  const rlire = repondreLire(tc, c);
+  if (rlire) return { id: 'lire', question: 'Comment lire sa carte', texte: rlire };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
