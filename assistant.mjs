@@ -21,6 +21,7 @@ import { repondreNombre } from './nombres.mjs';
 import { repondreLire } from './lire.mjs';
 import { repondreSignature } from './signature.mjs';
 import { repondreDefinition } from './definitions.mjs';
+import { repondrePersonnalite } from './personnalite.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -330,6 +331,9 @@ export function repondre(texte, c) {
   // La définition : simple, double, triple ou quadruple — les blocs de centres reliés par les canaux.
   const rdef = repondreDefinition(tc, c);
   if (rdef) return { id: 'definition', question: 'La définition', texte: rdef };
+  // La personnalité et le design : les deux calculs, 88 degrés plus tôt.
+  const rper = repondrePersonnalite(tc, c);
+  if (rper) return { id: 'personnalite', question: 'Personnalité et design', texte: rper };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
