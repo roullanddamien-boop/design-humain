@@ -22,6 +22,7 @@ import { repondreLire } from './lire.mjs';
 import { repondreSignature } from './signature.mjs';
 import { repondreDefinition } from './definitions.mjs';
 import { repondrePersonnalite } from './personnalite.mjs';
+import { repondrePlanete } from './planetes.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -334,6 +335,9 @@ export function repondre(texte, c) {
   // La personnalité et le design : les deux calculs, 88 degrés plus tôt.
   const rper = repondrePersonnalite(tc, c);
   if (rper) return { id: 'personnalite', question: 'Personnalité et design', texte: rper };
+  // Les planètes : ce que chacune régit dans une porte, et où elle tombe sur la carte du visiteur.
+  const rpl = repondrePlanete(tc, c);
+  if (rpl) return { id: 'planete', question: 'Les planètes', texte: rpl };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
