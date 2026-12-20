@@ -15,6 +15,7 @@ import { repondreCroix } from './croixes.mjs';
 import { repondreLigne } from './lignes.mjs';
 import { repondreLien } from './liens.mjs';
 import { repondreSphere } from './spheres.mjs';
+import { repondreEtat } from './etats.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -327,6 +328,9 @@ export function repondre(texte, c) {
   // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
   const rsp = repondreSphere(tc, c);
   if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
+  // Les trois états d'une clé : ombre, don, siddhi.
+  const ret = repondreEtat(tc, c);
+  if (ret) return { id: 'etat', question: 'Ombre, don, siddhi', texte: ret };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
