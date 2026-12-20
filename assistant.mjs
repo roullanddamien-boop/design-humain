@@ -20,6 +20,7 @@ import { repondreIntro } from './intro.mjs';
 import { repondreNombre } from './nombres.mjs';
 import { repondreLire } from './lire.mjs';
 import { repondreSignature } from './signature.mjs';
+import { repondreDefinition } from './definitions.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -326,6 +327,9 @@ export function repondre(texte, c) {
   // Une ligne précise (1 à 6) ou les six lignes : après les portes, pour ne pas prendre « porte 25 ligne 3 ».
   const rl = repondreLigne(tc, c);
   if (rl) return { id: 'ligne', question: 'Ligne', texte: rl };
+  // La définition : simple, double, triple ou quadruple — les blocs de centres reliés par les canaux.
+  const rdef = repondreDefinition(tc, c);
+  if (rdef) return { id: 'definition', question: 'La définition', texte: rdef };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
