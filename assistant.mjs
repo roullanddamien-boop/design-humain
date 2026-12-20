@@ -16,6 +16,7 @@ import { repondreLigne } from './lignes.mjs';
 import { repondreLien } from './liens.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
+import { repondreIntro } from './intro.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -331,6 +332,9 @@ export function repondre(texte, c) {
   // Les trois états d'une clé : ombre, don, siddhi.
   const ret = repondreEtat(tc, c);
   if (ret) return { id: 'etat', question: 'Ombre, don, siddhi', texte: ret };
+  // La question de base : c'est quoi le design humain.
+  const rintro = repondreIntro(tc);
+  if (rintro) return { id: 'intro', question: 'Le design humain', texte: rintro };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
