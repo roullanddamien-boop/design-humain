@@ -6,6 +6,7 @@ import { retourSolaire } from './retour.mjs';
 import { CANAUX_TXT } from './canaux-txt.mjs';
 import { clesDe } from './cles.mjs';
 import { PORTES_COURT } from './portes.mjs';
+import { CENTRES } from './centres.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -181,12 +182,51 @@ function repondreCanal(a, b, c) {
   return x;
 }
 
+
+// Un centre précis : « le sacré », « mon centre G », « la rate est-elle ouverte ? ».
+const NOMS_CENTRE = [
+  ['sacral', /\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacre\b/],
+  ['sp', /\bplexus\b/],
+  ['spleen', /\bspleen\b|\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+rate\b/],
+  ['heart', /\bego\b|\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+coeur\b/],
+  ['throat', /\bgorge\b/],
+  ['ajna', /\bajna\b/],
+  ['head', /\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+tete\b/],
+  ['g', /\b(?:centre\s+g|(?:le|mon|ton|son|du|au|ce)\s+g)\b/],
+  ['root', /\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+racine\b/]
+];
+
+function repondreCentre(cle, c) {
+  const x = CENTRES[cle];
+  if (!x) return null;
+  let s = x.nom + ' — ' + x.theme + ' ';
+  if (!c || !Array.isArray(c.definedCentres)) return s + 'Calcule ta carte en haut de cette page pour savoir s’il est défini ou ouvert chez toi. S’il est défini : ' + x.defini + ' S’il est ouvert : ' + x.ouvert + ' Dans les deux cas, quand ça déraille : ' + x.deraille + '. Au travail : ' + x.travail;
+  const def = c.definedCentres.indexOf(cle) >= 0;
+  if (def) s += 'Chez toi, ce centre est défini : ' + x.defini + ' C’est une fonction stable, qui tourne même quand tu ne t’en occupes pas : c’est ce que tu portes.';
+  else s += 'Chez toi, ce centre est ouvert : ' + x.ouvert + ' C’est une prise de courant : tu prends l’état des autres à cet endroit, donc tu vérifies avant de conclure.';
+  s += ' Quand ça déraille : ' + x.deraille + '. Au travail : ' + x.travail;
+  s += ' La question à te poser : ' + x.question;
+  return s;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
   if (mc) { const r = repondreCanal(+mc[1], +mc[2], c); if (r) return { id: 'canal-' + mc[1] + '-' + mc[2], question: 'Canal ' + mc[1] + '-' + mc[2], texte: r }; }
   const mp = t.match(/\b(?:porte|gate)\s*(?:n\s*[°o]\s*)?(\d{1,2})(?:\s*[.,]\s*(\d))?\b/);
   if (mp) { const r = repondrePorte(+mp[1], c); if (r) return { id: 'porte-' + mp[1], question: 'Porte ' + mp[1], texte: r }; }
+  // Un centre précis, seulement si la phrase parle bien du centre (sinon « ma tête tourne » resterait une question sur le mental).
+  const tc = t.replace(/œ/g, 'oe');
+  if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
+    for (const [cle, rx] of NOMS_CENTRE) {
+      if (!rx.test(tc)) continue;
+      // « ma tête tourne, je pense trop » reste une question sur le mental, pas sur le centre Tête.
+      if (cle === 'head' && /\b(?:pense|penses|pensent|penser|mental|rumination|rumine|angoiss|dormir|tourne)\b/.test(tc)) continue;
+      const parleDuCentre = /\bcentre\b|\b(?:defini|definie|definis|definies|ouvert|ouverte|ouverts|ouvertes)\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|sert|fonctionne|marche|role|parle)\b/.test(tc) || /\b(?:mon|ma|mes|ton|ta|son|sa)\b/.test(tc) || tc.trim().length <= 30;
+      if (parleDuCentre) { const r = repondreCentre(cle, c); if (r) return { id: 'centre-' + cle, question: CENTRES[cle].nom, texte: r }; }
+      break;
+    }
+  }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
     let s = 0;
