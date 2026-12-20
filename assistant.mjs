@@ -24,6 +24,7 @@ import { repondreDefinition } from './definitions.mjs';
 import { repondrePersonnalite } from './personnalite.mjs';
 import { repondrePlanete } from './planetes.mjs';
 import { repondreCouleur } from './couleurs.mjs';
+import { repondreDessin } from './dessin.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -342,6 +343,9 @@ export function repondre(texte, c) {
   // Les couleurs, les tons et les bases d'une ligne, et les variables qui en sortent.
   const rco = repondreCouleur(tc, c);
   if (rco) return { id: 'couleur', question: 'Couleurs, tons et bases', texte: rco };
+  // Le bodygraph : ce que montre le dessin de la carte, et ce qu'il montre sur celle du visiteur.
+  const rde = repondreDessin(tc, c);
+  if (rde) return { id: 'bodygraph', question: 'Le bodygraph', texte: rde };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
