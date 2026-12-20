@@ -9,7 +9,7 @@ export function repondreIntro(tc) {
   const sur = DEMANDE.test(q) || q.trim().length <= 30;
   if (!sur) return null;
   // Une question sur un élément précis de la carte (« une porte en design humain », « un canal en design humain ») n'est pas la question de base : elle continue sa route vers son module.
-  const SUJET = /\b(?:portes?|can(?:al|aux)|centres?|types?|autorites?|profils?|lignes?|variables?|croix|spheres?|sequences?|etats?|planetes?|couleurs?|tons?|bases?|bodygraph|definition|personnalite|signature|theme|dessin)\b/;
+  const SUJET = /\b(?:portes?|can(?:al|aux)|centres?|types?|autorites?|profils?|lignes?|variables?|croix|spheres?|sequences?|etats?|planetes?|couleurs?|tons?|bases?|bodygraph|definition|personnalite|signature|theme|dessin|strategie)\b/;
   if (SUJET.test(q)) return null;
   if (/\b(?:a\s+quoi\s+(?:ca\s+)?sert|pourquoi\s+faire|utilite)\b/.test(q)) return "Le design humain sert à te connaître par ta carte plutôt que par un test de personnalité : il dit comment tu prends une décision, où tu t'épuises, ce que tu portes en propre et ce que tu empruntes aux autres. Ici il est appliqué au business : tes offres, tes prix, ton rythme, tes associés, ta visibilité. " + INTRO;
   return INTRO;
