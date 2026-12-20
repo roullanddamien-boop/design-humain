@@ -8,6 +8,7 @@ import { clesDe } from './cles.mjs';
 import { PORTES_COURT } from './portes.mjs';
 import { CENTRES } from './centres.mjs';
 import { TYPES } from './types.mjs';
+import { AUTORITES } from './autorites.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -230,6 +231,39 @@ function repondreType(cle, c) {
   return s;
 }
 
+
+// Une autorité précise : « c'est quoi l'autorité émotionnelle ? », « mon autorité est sacrale ».
+const NOMS_AUTORITE = [
+  ['auto-projetee', /auto[\s-]?projetee?\b/],
+  ['emotionnelle', /\bemotionnel(?:le)?\b/],
+  ['splenique', /\bsplenique\b/],
+  ['sacrale', /\bsacrale\b/],
+  ['environnement', /\benvironnement\b|\bmentale?\b/],
+  ['lunaire', /\blunaire\b/],
+  ['ego', /\bego\b/]
+];
+function cleDAutorite(t) {
+  const n = sansAccent(t).replace(/[^a-z]/g, '');
+  if (n === 'sacrale') return 'sacrale';
+  if (n === 'emotionnelle') return 'emotionnelle';
+  if (n === 'splenique') return 'splenique';
+  if (n === 'ego') return 'ego';
+  if (n === 'autoprojetee') return 'auto-projetee';
+  if (n === 'environnement' || n === 'mentale') return 'environnement';
+  if (n === 'lunaire') return 'lunaire';
+  return null;
+}
+function repondreAutorite(cle, c) {
+  const x = AUTORITES[cle];
+  if (!x) return null;
+  let s = x.nom + ' — pour qui : ' + x.pour + ' Temps de décision : ' + x.temps + ' Comment ça marche : ' + x.comment + ' Au quotidien : ' + x.quotidien + ' L’erreur classique : ' + x.erreur + ' La question à te poser : ' + x.question;
+  if (c && c.autorite) {
+    const sienne = cleDAutorite(c.autorite);
+    s += sienne === cle ? ' C’est ton autorité.' : ' Toi, ton autorité est ' + c.autorite + '.';
+  } else s += ' Calcule ta carte en haut de cette page pour connaître la tienne.';
+  return s;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
@@ -243,6 +277,7 @@ export function repondre(texte, c) {
       if (!rx.test(tc)) continue;
       // « ma tête tourne, je pense trop » reste une question sur le mental, pas sur le centre Tête.
       if (cle === 'head' && /\b(?:pense|penses|pensent|penser|mental|rumination|rumine|angoiss|dormir|tourne)\b/.test(tc)) continue;
+      if (cle === 'heart' && /\bautorite\b/.test(tc)) continue;
       const parleDuCentre = /\bcentre\b|\b(?:defini|definie|definis|definies|ouvert|ouverte|ouverts|ouvertes)\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|sert|fonctionne|marche|role|parle)\b/.test(tc) || /\b(?:mon|ma|mes|ton|ta|son|sa)\b/.test(tc) || tc.trim().length <= 30;
       if (parleDuCentre) { const r = repondreCentre(cle, c); if (r) return { id: 'centre-' + cle, question: CENTRES[cle].nom, texte: r }; }
       break;
@@ -254,6 +289,16 @@ export function repondre(texte, c) {
     const surLeType = /\btype\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|reconnait|reconnaitre|definition|defini|definie|fonctionne|marche)\b/.test(tc) || /^(?:pourquoi|comment)\b.*\b(?:je suis|suis-je|on reconnait|reconnaitre)\b/.test(tc) || tc.trim().length <= 25;
     if (surLeType) { const r = repondreType(cle, c); if (r) return { id: 'type-' + cle, question: TYPES[cle].nom, texte: r }; }
     break;
+  }
+  // Une autorité précise, seulement si la phrase en parle (le mot autorité, ou un message très court).
+  if (/\bautorite\b/.test(tc) || tc.trim().length <= 25) {
+    for (const [cle, rx] of NOMS_AUTORITE) {
+      if (!rx.test(tc)) continue;
+      if (cle === 'environnement' && !/\bautorite\b/.test(tc)) continue;
+      const r = repondreAutorite(cle, c);
+      if (r) return { id: 'autorite-' + cle, question: AUTORITES[cle].nom, texte: r };
+      break;
+    }
   }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
