@@ -25,6 +25,7 @@ import { repondrePersonnalite } from './personnalite.mjs';
 import { repondrePlanete } from './planetes.mjs';
 import { repondreCouleur } from './couleurs.mjs';
 import { repondreDessin } from './dessin.mjs';
+import { repondrePorteDef } from './porte.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -346,6 +347,9 @@ export function repondre(texte, c) {
   // Le bodygraph : ce que montre le dessin de la carte, et ce qu'il montre sur celle du visiteur.
   const rde = repondreDessin(tc, c);
   if (rde) return { id: 'bodygraph', question: 'Le bodygraph', texte: rde };
+  // La définition d'une porte (un thème, ses trois états, ses six lignes) — pas une porte numérotée.
+  const rpd = repondrePorteDef(tc, c);
+  if (rpd) return { id: 'porte-def', question: 'Une porte', texte: rpd };
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
