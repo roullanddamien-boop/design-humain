@@ -11,6 +11,7 @@ import { TYPES } from './types.mjs';
 import { AUTORITES } from './autorites.mjs';
 import { PROFILS } from './profils.mjs';
 import { VARIABLES } from './variables.mjs';
+import { repondreCroix } from './croixes.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -304,13 +305,16 @@ function repondreVariable(cle, c) {
 }
 
 export function repondre(texte, c) {
-  const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
   if (mc) { const r = repondreCanal(+mc[1], +mc[2], c); if (r) return { id: 'canal-' + mc[1] + '-' + mc[2], question: 'Canal ' + mc[1] + '-' + mc[2], texte: r }; }
   const mp = t.match(/\b(?:porte|gate)\s*(?:n\s*[°o]\s*)?(\d{1,2})(?:\s*[.,]\s*(\d))?\b/);
   if (mp) { const r = repondrePorte(+mp[1], c); if (r) return { id: 'porte-' + mp[1], question: 'Porte ' + mp[1], texte: r }; }
   // Un centre précis, seulement si la phrase parle bien du centre (sinon « ma tête tourne » resterait une question sur le mental).
   const tc = t.replace(/œ/g, 'oe');
+  // Une croix nommée, un angle ou la définition : les croix de la page croix.html.
+  const rc = repondreCroix(tc, c);
+  if (rc) return { id: 'croix-theme', question: 'Croix', texte: rc };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
