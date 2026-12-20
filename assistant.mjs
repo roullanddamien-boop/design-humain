@@ -12,6 +12,7 @@ import { AUTORITES } from './autorites.mjs';
 import { PROFILS } from './profils.mjs';
 import { VARIABLES } from './variables.mjs';
 import { repondreCroix } from './croixes.mjs';
+import { repondreLigne } from './lignes.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -315,6 +316,9 @@ export function repondre(texte, c) {
   // Une croix nommée, un angle ou la définition : les croix de la page croix.html.
   const rc = repondreCroix(tc, c);
   if (rc) return { id: 'croix-theme', question: 'Croix', texte: rc };
+  // Une ligne précise (1 à 6) ou les six lignes : après les portes, pour ne pas prendre « porte 25 ligne 3 ».
+  const rl = repondreLigne(tc, c);
+  if (rl) return { id: 'ligne', question: 'Ligne', texte: rl };
   if (!/mal\s+a\s+la\s+gorge|coeur\s+de\s+(?:cible|metier|activite|gamme|marche|produit)/.test(tc)) {
     for (const [cle, rx] of NOMS_CENTRE) {
       if (!rx.test(tc)) continue;
