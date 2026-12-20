@@ -7,6 +7,7 @@ import { CANAUX_TXT } from './canaux-txt.mjs';
 import { clesDe } from './cles.mjs';
 import { PORTES_COURT } from './portes.mjs';
 import { CENTRES } from './centres.mjs';
+import { TYPES } from './types.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -209,6 +210,26 @@ function repondreCentre(cle, c) {
   return s;
 }
 
+
+// Un type précis : « c'est quoi un projecteur ? », « le générateur manifesteur ».
+const NOMS_TYPE = [
+  ['generateur-manifesteur', /\bgenerateur\s+manifesteur\b/],
+  ['generateur', /\bgenerateur\b/],
+  ['manifesteur', /\bmanifesteur\b/],
+  ['projecteur', /\bprojecteur\b/],
+  ['reflecteur', /\breflecteur\b/]
+];
+const sansAccent = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function repondreType(cle, c) {
+  const x = TYPES[cle];
+  if (!x) return null;
+  let s = x.nom + ' — environ ' + x.part + ' des cartes. Stratégie : ' + x.strategie + ' Signature : ' + x.signature + ' ; pas à soi : ' + x.nonSoi + '. On le reconnaît à ' + x.reconnait + '. Au travail : ' + x.travail + ' L’erreur classique : ' + x.erreur + ' La question à te poser : ' + x.question;
+  if (c && c.type) s += sansAccent(c.type) === sansAccent(x.nom) ? ' C’est ton type.' : ' Toi, ton type est ' + c.type + '.';
+  else s += ' Calcule ta carte en haut de cette page pour connaître le tien.';
+  return s;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
@@ -226,6 +247,13 @@ export function repondre(texte, c) {
       if (parleDuCentre) { const r = repondreCentre(cle, c); if (r) return { id: 'centre-' + cle, question: CENTRES[cle].nom, texte: r }; }
       break;
     }
+  }
+  // Un type précis, seulement si la phrase parle du type et non d'autre chose.
+  for (const [cle, rx] of NOMS_TYPE) {
+    if (!rx.test(tc)) continue;
+    const surLeType = /\btype\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|reconnait|reconnaitre|definition|defini|definie|fonctionne|marche)\b/.test(tc) || /^(?:pourquoi|comment)\b.*\b(?:je suis|suis-je|on reconnait|reconnaitre)\b/.test(tc) || tc.trim().length <= 25;
+    if (surLeType) { const r = repondreType(cle, c); if (r) return { id: 'type-' + cle, question: TYPES[cle].nom, texte: r }; }
+    break;
   }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
