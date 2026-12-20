@@ -10,6 +10,7 @@ import { CENTRES } from './centres.mjs';
 import { TYPES } from './types.mjs';
 import { AUTORITES } from './autorites.mjs';
 import { PROFILS } from './profils.mjs';
+import { VARIABLES } from './variables.mjs';
 
 const a = (c, k) => (c.definedCentres || []).includes(k);
 const centre = k => CNOM[k] || k;
@@ -276,6 +277,32 @@ function repondreProfil(code, c) {
   return s;
 }
 
+
+// Une variable précise : « c'est quoi la détermination ? », « ma cognition », « mon environnement ».
+const NOMS_VARIABLE = [
+  ['determination', /\bdetermination\b/],
+  ['cognition', /\bcognition\b/],
+  ['environnement', /\benvironnement\b/],
+  ['perspective', /\bperspective\b/],
+  ['motivation', /\bmotivation\b/],
+  ['sens', /\b(?:variable|valeur)\s+(?:du\s+|de\s+)?sens\b|\bmon\s+sens\b|\bton\s+sens\b/]
+];
+function repondreVariable(cle, c) {
+  const x = VARIABLES[cle];
+  if (!x) return null;
+  let s = x.nom + ' — ' + x.definition + ' ' + x.detail + ' ';
+  if (c && c.vars && c.vars[cle]) {
+    const brut = String(c.vars[cle]);
+    const base = brut.split(' · ')[0].trim();
+    const phrase = x.valeurs[base];
+    s += 'Sur ta carte : ' + brut + '.' + (phrase ? ' ' + base + ' : ' + phrase : '');
+  } else {
+    s += 'Les six valeurs sont : ' + Object.keys(x.valeurs).join(', ') + '. Calcule ta carte en haut de cette page pour voir la tienne.';
+  }
+  s += ' La question à te poser : ' + x.question;
+  return s;
+}
+
 export function repondre(texte, c) {
   const t = (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mc = t.match(/\bcanal(?:aux)?\s*(?:n\s*[°o]\s*)?(\d{1,2})\s*(?:-|–|—|et|\/)\s*(\d{1,2})\b/);
@@ -320,6 +347,13 @@ export function repondre(texte, c) {
       const surLeProfil = /\bprofil\b/.test(tc) || tc.trim().length <= 15 || /\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|definition|defini|reconnait|etre)\b/.test(tc);
       if (surLeProfil) { const r = repondreProfil(code, c); if (r) return { id: 'profil-' + code, question: 'Profil ' + code, texte: r }; }
     }
+  }
+  // Une variable précise, si la phrase en parle.
+  for (const [cle, rx] of NOMS_VARIABLE) {
+    if (!rx.test(tc)) continue;
+    const surLaVariable = /\bvariable\b|\bdesign\s+humain\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|definition|defini|definie|fonctionne|marche|sert|role)\b/.test(tc) || /\b(?:mon|ma|mes|ton|ta|son|sa)\b/.test(tc) || tc.trim().length <= 25;
+    if (surLaVariable) { const r = repondreVariable(cle, c); if (r) return { id: 'variable-' + cle, question: VARIABLES[cle].nom, texte: r }; }
+    break;
   }
   let best = null, score = 0;
   for (const it of QUESTIONS) {
