@@ -366,6 +366,11 @@ export function repondre(texte, c) {
   // La carte composite (carte à deux) : ce que deux cartes réunies dessinent.
   const rdeux = repondreDeux(tc);
   if (rdeux) return { id: 'composite', question: 'La carte à deux', texte: rdeux };
+  // ROUTE_PENTA : toute question qui contient « penta » reçoit la réponse Penta (comment fonctionne, comment lire, en design humain…).
+  if (/\bpenta\b/.test(tc) && /\?|comment|lire|fonctionne|marche|quoi|c'?est|explique|definition|defini/.test(tc)) {
+    const rp = QUESTIONS.find(x => x.id === 'penta');
+    if (rp) return { id: 'penta', question: rp.q, texte: rp.a(c) };
+  }
   // Les circuits : les familles de canaux (Connaissance, Centrage, Intégration, Ego, Défense, Logique, Abstrait).
   const rcirc = repondreCircuit(tc, c);
   if (rcirc) return { id: 'circuit', question: 'Les circuits', texte: rcirc };
