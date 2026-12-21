@@ -207,8 +207,8 @@ function repondreCanal(a, b, c) {
 // Un centre précis : « le sacré », « mon centre G », « la rate est-elle ouverte ? ».
 const NOMS_CENTRE = [
   ['sacral', /\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacre\b|\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacral(?:e|es|aux)?\b|\bsacral\b/],
-  ['sp', /\bplexus\b/],
-  ['spleen', /\bspleen\b|\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+rate\b/],
+  ['sp', /\bplexus\b|\bcentre\s+emotionnel(?:le)?\b/],
+  ['spleen', /\bspleen\b|\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+rate\b|\bsplenique\b/],
   ['heart', /\bego\b|\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+coeur\b/],
   ['throat', /\bgorge\b/],
   ['ajna', /\bajna\b/],
@@ -382,6 +382,7 @@ export function repondre(texte, c) {
       // « ma tête tourne, je pense trop » reste une question sur le mental, pas sur le centre Tête.
       if (cle === 'head' && /\b(?:pense|penses|pensent|penser|mental|rumination|rumine|angoiss|dormir|tourne)\b/.test(tc)) continue;
       if (cle === 'heart' && /\bautorite\b/.test(tc)) continue;
+      if ((cle === 'spleen' || cle === 'sp') && /\bautorite\b/.test(tc)) continue;
       const parleDuCentre = /\bcentre\b|\b(?:defini|definie|definis|definies|ouvert|ouverte|ouverts|ouvertes)\b|\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|sert|fonctionne|marche|role|parle)\b/.test(tc) || /\b(?:mon|ma|mes|ton|ta|son|sa)\b/.test(tc) || tc.trim().length <= 30;
       if (parleDuCentre) { const r = repondreCentre(cle, c); if (r) return { id: 'centre-' + cle, question: CENTRES[cle].nom, texte: r }; }
       break;
