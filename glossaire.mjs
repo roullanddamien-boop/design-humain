@@ -12,6 +12,7 @@ const QUOI_NOEUD = "Les nœuds lunaires sont deux points calculés comme des pla
 const META = /\bqui\s+es[\s-]?tu\b|\btu\s+es\s+qui\b|\b(?:que|qu'est[-\s]?ce\s+que)\s+(?:tu\s+)?peux[\s-]?tu\s+faire\b|\bque\s+peux[\s-]?tu\s+faire\b|\bqu'est[-\s]?ce\s+que\s+tu\s+(?:peux|sais)\s+faire\b|\bcomment\s+tu\s+(?:marches?|fonctionnes?)\b|\ba\s+quoi\s+tu\s+sers\b|\bton\s+role\b/;
 const QUOI_META = "Je suis l'assistant de lecture de cette page. Je réponds à partir de la carte calculée ici, rien qu'à partir d'elle : ton type, ton autorité, ton profil, tes centres, tes canaux, tes portes et leurs lignes, et le vocabulaire du design humain (croix, variables, circuits, mandala...). Pose ta question simplement, sans formule : « à quoi sert mon centre G ? », « c'est quoi un circuit ? », « quelles sont mes portes ? ».";
 
+const HORS_AIDE = /\b(?:transit|retour\s+solaire|autorite|porte|portes|canal|canaux|centre|centres|profil|type|strategie|croix|variable|variables|sph[e]?re|spheres|circuit|circuits|aura|signature|ligne|lignes|penta|definition|planete|planetes|soleil|lune|design\s+humain)\b/;
 const AIDE = /\bcomment\s+(?:ca\s+)?(?:marche|fonctionne)\b|\baide[-\s]?moi\b|\btu\s+peux\s+m'?aider\b|\bquelles?\s+questions?\b|\bquoi\s+(?:lui\s+)?demander\b|\bsais\s+pas\s+quoi\s+demander\b|\bque\s+puis[-\s]?je\s+demander\b|\bcomment\s+t'?utiliser\b|\bmode\s+d'?emploi\b/;
 const MOT_AIDE = "Je lis ta carte avec toi : pose ta question simplement, comme tu la poserais à voix haute. Par exemple : « Pourquoi je m'épuise ? », « Comment je prends une bonne décision ? », « Quel est mon profil ? », « À quoi sert mon centre G ? », « Quelles sont mes portes ? », « C'est quoi un circuit ? », « C'est quoi le mandala ? ». Tu peux aussi taper le nom d'une porte (« porte 25 ») ou d'un canal (« canal 10-20 »).";
 
@@ -33,7 +34,7 @@ function resumeCarte(c) {
 // Les comptes du visiteur : « combien de portes ai-je activées ? » ne doit pas répondre « il y a soixante-quatre portes ».
 export function repondreGlossaire(tc, c) {
   const q = tc;
-  if (AIDE.test(q)) return MOT_AIDE;
+  if (AIDE.test(q) && !HORS_AIDE.test(q)) return MOT_AIDE;
   if (SAVOIR.test(q)) return c ? resumeCarte(c) : "Calcule ta carte en haut de cette page et je te la résume en quelques lignes : type, autorité, profil, centres, canaux, portes.";
   if (MANDALA.test(q) && !HORS_MANDALA.test(q)) return QUOI_MANDALA;
   if (NOEUD.test(q) && !HORS_NOEUD.test(q)) return QUOI_NOEUD;
