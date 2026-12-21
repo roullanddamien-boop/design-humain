@@ -20,7 +20,8 @@ function surCarte(c) {
 
 export function repondreDessin(tc, c) {
   const q = tc;
-  if (!/\b(?:bodygraph|body\s*graph|corps\s+graphique)\b/.test(q)) return null;
+  if (/\b(?:dessin\s+anime|dessin\s+d'?enfant|j'?aime\s+le\s+dessin|faire\s+du\s+dessin|le\s+dessin\s+industriel)\b/.test(q)) return null;
+  if (!/\b(?:bodygraph|body\s*graph|corps\s+graphique|dessin(?:\s+(?:de\s+(?:ma\s+|ta\s+|la\s+)?)?carte)?)\b/.test(q)) return null;
   // « Comment lire le bodygraph ? » reste la réponse sur la lecture de la carte.
   if (/\bcomment\s+(?:lire|je\s+lis|on\s+lit|se\s+lit)\b/.test(q)) return null;
   if (/\b(?:danse|graphiste|charte|designer)\b/.test(q)) return null;
