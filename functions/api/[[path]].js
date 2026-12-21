@@ -138,21 +138,41 @@ export async function onRequest(context) {
       const brut = await request.text();
       const sig = request.headers.get('stripe-signature') || '';
       const parts = {};
-      for (const morceau of sig.split(',')) { const i = morceau.indexOf('='); if (i > 0) parts[morceau.slice(0, i)] = morceau.slice(i + 1); }
+      const v1s = [];
+      for (const morceau of sig.split(',')) {
+        const i = morceau.indexOf('=');
+        if (i <= 0) continue;
+        const cle = morceau.slice(0, i).trim();
+        const val = morceau.slice(i + 1).trim();
+        if (cle === 'v1') v1s.push(val); else if (!(cle in parts)) parts[cle] = val;
+      }
       const t = Number(parts.t || 0);
       if (!t || Math.abs(Date.now() / 1000 - t) > 300) return json({ error: 'Horodatage invalide' }, 400);
       const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
       const mac = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(t + '.' + brut)));
-      if (mac !== parts.v1) return json({ error: 'Signature invalide' }, 400);
+      if (!v1s.includes(mac)) return json({ error: 'Signature invalide' }, 400);
       let ev = {};
       try { ev = JSON.parse(brut || '{}'); } catch (e) { return json({ error: 'Corps illisible' }, 400); }
-      if (ev.type !== 'checkout.session.completed') return json({ received: true, ignore: ev.type || null });
-      const session = (ev.data && ev.data.object) || {};
-      const det = session.customer_details || {};
-      const mail = String(det.email || session.customer_email || '').trim().toLowerCase();
-      const montant = Number(session.amount_total || 0);
+      if (ev.type === 'v2.core.event_destination.ping') return json({ received: true, ping: true });
+      let session = null;
+      if (ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') {
+        session = (ev.data && ev.data.object) || null;
+      } else if (ev.type === 'v1.checkout.session.completed' || ev.type === 'v1.checkout.session.async_payment_succeeded') {
+        const idSession = ev.related_object && ev.related_object.id;
+        if (!idSession || !env.STRIPE_SECRET_KEY) return json({ received: true, ignore: ev.type || null });
+        try {
+          const rep = await fetch('https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(idSession), { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
+          if (!rep.ok) return json({ received: true, erreur: 'session Stripe illisible (' + rep.status + ')' });
+          session = await rep.json();
+        } catch (e) { return json({ received: true, erreur: String(e && e.message || e) }); }
+      } else {
+        return json({ received: true, ignore: ev.type || null });
+      }
+      const det = (session && session.customer_details) || {};
+      const mail = String(det.email || (session && session.customer_email) || '').trim().toLowerCase();
+      const montant = Number((session && session.amount_total) || 0);
       const produit = montant >= 7700 ? 'manuel' : 'guide';
-      if (!mail) return json({ received: true, commande: null });
+      if (!session || !mail) return json({ received: true, commande: null });
       try {
         const ligne = await env.DB.prepare('SELECT id FROM commandes WHERE email = ? AND paid = 0 ORDER BY created_at DESC LIMIT 1').bind(mail).first();
         if (!ligne) return json({ received: true, commande: null });
