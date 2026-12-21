@@ -28,6 +28,16 @@ attendu("c'est quoi une porte ?", 'porte-def');
 attendu("quel est mon type ?", 'type');
 attendu("combien de portes y a-t-il ?", 'nombre');
 attendu("combien de canaux y a-t-il ?", 'nombre');
+attendu("je ne sais pas quoi demander", 'glossaire', x => x.includes('pose ta question'));
+attendu("comment ça marche ?", 'glossaire');
+attendu("aide-moi", 'glossaire');
+attendu("quelles questions je peux te poser ?", 'glossaire');
+attendu("qu'est-ce que tu sais de moi ?", 'glossaire', x => x.includes('Générateur Manifesteur'));
+attendu("qui suis-je ?", 'glossaire');
+attendu("résume ma carte", 'glossaire');
+attendu("c'est quoi le sens ?", 'variable-sens');
+const rdeux = repondre("Comment ça se passe à deux ?", d); console.log((rdeux && rdeux.id !== 'glossaire' ? 'OK  ' : 'MISS') + ' Comment ça se passe à deux ? -> ' + (rdeux ? rdeux.id : 'NULL')); (rdeux && rdeux.id !== 'glossaire') ? ok++ : ko++;
+const rcli = repondre("Je cherche un client", d); console.log((rcli && rcli.id === 'clients' ? 'OK  ' : 'MISS') + ' Je cherche un client -> ' + (rcli ? rcli.id : 'NULL')); (rcli && rcli.id === 'clients') ? ok++ : ko++;
 console.log('--- garde-fous ---');
 for (const q of ["la roue de secours de ma voiture", "mon noeud de cravate", "le noeud du probleme", "roue de velo", "mon corps graphique de danse", "combien de portes dans ma maison", "le mandala de mon tapis", "une roue de la fortune"]) {
   const r = repondre(q, d); console.log((r ? r.id : 'NULL') + ' | ' + q);
