@@ -17,6 +17,7 @@ import { repondreLien } from './liens.mjs';
 import { repondreDeux } from './deux.mjs';
 import { repondreCircuit } from './circuits.mjs';
 import { repondreGlossaire } from './glossaire.mjs';
+import { repondreOrigine } from './origine.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
@@ -37,7 +38,7 @@ const centre = k => CNOM[k] || k;
 export const QUESTIONS = [
 { id:'epuisement', q:"Pourquoi je m'épuise ?", k:['epuis','fatigu','energie','vide','burn','creve'],
   a: c => "Tu es TYPE, et ton énergie ne se met pas en route sur commande : elle part quand quelque chose te répond vraiment.".replace('TYPE', c.type || 'ton type') + ((c.autorite === 'Sacrale' || c.autorite === 'Émotionnelle') ? " Quand tu démarres pour faire plaisir, pour prouver, ou parce qu'il faut, ton corps travaille sans carburant : c'est là que l'épuisement arrive, jamais sur le travail lui-même." : " Quand tu démarres par obligation plutôt que par élan, tu forces, et c'est la force qui fatigue.") + " Ton signal d'alerte n'est pas la fatigue du soir : c'est SIG, qui arrive avant l'épuisement. Repère la dernière fois où tu l'as senti, et regarde ce que tu étais en train d'accepter.".replace('SIG', (c.type && c.type.indexOf('Générateur') === 0) ? 'la frustration' : c.type === 'Projecteur' ? "l'amertume" : c.type === 'Manifesteur' ? 'la colère' : 'la déception') },
-{ id:'decision', q:'Comment je prends une bonne décision ?', k:['decision','decider','choisir','choix','autorite','hesiter'],
+{ id:'decision', q:'Comment je prends une bonne décision ?', k:['decision','decider','decide','choisir','choix','autorite','hesiter'],
   a: c => { const m = { 'Sacrale': "Ta décision vient du ventre, et elle est immédiate : ça s'ouvre ou ça se serre. Elle dure deux secondes, puis la tête arrive et explique pourquoi ce serait quand même une bonne idée. La bonne décision est celle d'avant l'explication. Concrètement : ne réponds jamais le jour où l'on te demande un engagement de fond ; couche la question, et écoute le lendemain matin, à froid.", 'Émotionnelle': "Ta décision vient d'une vague, et la vague a besoin de temps. Tu ne décides pas au pic de l'enthousiasme, ni au fond de la contrariété : tu attends que la même idée te paraisse juste plusieurs jours de suite. Le test : si tu l'as encore envie trois jours après, c'est un oui ; si l'envie est retombée, c'était une réaction.", 'Splénique': "Ta décision vient d'un réflexe, très rapide, presque inaudible, et qui ne parle qu'une fois. C'est le petit recul, le malaise de deux secondes, la phrase que tu n'as pas dite. Le piège est de laisser la tête rejouer la scène ; la rate, elle, ne se répète pas.", 'Ego': "Ta décision passe par ton propre intérêt : ce que tu veux vraiment, ce que tu es prêt à engager de ta personne. Ce n'est pas de l'égoïsme, c'est ton moteur. Quand tu dis oui pour être gentil, tu le paies plus tard en rancune.", 'Auto-projetée': "Ta décision vient de ce que tu es, pas de ce qu'on attend de toi. Tu as besoin de parler à voix haute pour entendre ce que tu penses vraiment : c'est en parlant que la direction apparaît.", 'Mentale': "Ta décision se prend en parlant à plusieurs, dans un environnement qui ne te stresse pas. Tu n'as pas d'autorité intérieure unique : tu as besoin d'entendre ta propre pensée se formuler, puis de laisser reposer. Le risque est de décider pour clore le débat." }; return (m[c.autorite] || m['Sacrale']) + " Ton autorité est AUT : c'est elle qui décide, pour un prix, un client, un associé. La tête sert à préparer la question, jamais à trancher.".replace('AUT', String(c.autorite || '').toLowerCase()); } },
 { id:'type', q:'Comment je travaille avec mon type ?', k:['type','generateur','manifesteur','projecteur','reflecteur','strategie'],
   a: c => { const t = c.type || ''; if (t === 'Générateur') return "Générateur : ton moteur est le sacré, et il répond. Tu n'as pas à trouver des idées, tu as à choisir celle qui te répond vraiment. Ta stratégie est de répondre, pas de proposer : quand on te sollicite, ou quand tu vois quelque chose qui t'allume, là tu as de l'énergie pour des années. Ce qui te tue, c'est de démarrer sans réponse et de tenir par discipline."; if (t === 'Générateur Manifesteur') return "Générateur Manifesteur : tu as l'énergie du sacré et la vitesse du manifesteur, ce qui te fait partir vite, parfois trop. Ta stratégie tient en trois mots : répondre, puis informer. Réponds d'abord, parce que c'est le corps qui sait ; informe ensuite ceux que ça touche, parce que sans information ils te freinent, et ta colère vient de là."; if (t === 'Manifesteur') return "Manifesteur : tu démarres sans attendre, et c'est ton droit. Ton point de friction n'est pas le démarrage, c'est l'impact sur les autres : prévenir avant d'agir te coûte trente secondes et t'évite des mois de résistance. Tu n'as pas une énergie de fond illimitée : tu es fait pour des poussées courtes, pas pour tenir une cadence."; if (t === 'Projecteur') return "Projecteur : tu vois juste, mais ton énergie n'est pas faite pour porter le travail des autres. Ta stratégie est d'attendre l'invitation, pas par passivité, mais parce qu'une invitation te donne le droit d'entrer. Quand tu prends la place sans être invité, on te trouve intrusif, et tu t'épuises à convaincre. Ce que tu vends, c'est ton regard, pas tes heures."; return "Réflecteur : tu es une éponge et un miroir. Tu n'as pas de définition fixe, donc ta carte dit surtout l'état du lieu où tu es. Ta stratégie est d'attendre un cycle lunaire avant les grandes décisions, et de choisir avec soin les endroits et les gens où tu passes du temps."; } },
@@ -300,7 +301,7 @@ function repondreProfil(code, c) {
 
 // Une variable précise : « c'est quoi la détermination ? », « ma cognition », « mon environnement ».
 const NOMS_VARIABLE = [
-  ['determination', /\bdetermination\b/],
+  ['determination', /\bdetermination\b|\bc'est[- ]?quoi\s+(?:la\s+|une\s+)?digestion\b|\bma\s+digestion\b|\bla\s+digestion\s+en\s+design\b/],
   ['cognition', /\bcognition\b/],
   ['environnement', /\benvironnement\b/],
   ['perspective', /\bperspective\b/],
@@ -370,6 +371,9 @@ export function repondre(texte, c) {
   // Le vocabulaire resté sans réponse : mandala, nœuds lunaires, l'assistant lui-même, comptes personnels.
   const rgl = repondreGlossaire(tc, c);
   if (rgl) return { id: 'glossaire', question: 'Vocabulaire', texte: rgl };
+  // D'où vient le design humain : son fondateur, sur quoi il s'appuie (avant la sphère, sans effet sur les autres routes).
+  const rori = repondreOrigine(tc);
+  if (rori) return { id: 'origine', question: "L'origine du design humain", texte: rori };
   // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
   const rsp = repondreSphere(tc, c);
   if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
