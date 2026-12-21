@@ -12,11 +12,11 @@ export function repondrePersonnalite(tc, c) {
   if (/\b88\b|\bquatre[- ]vingt[- ]huit\b/.test(q)) return QUATREVINGT;
   const pers = /\bpersonnalites?\b/.test(q);
   const design = /\bdesign\b/.test(q) && !/\bdesign\s+humain\b/.test(q);
-  const cons = /\b(?:conscient|consciente|conscientes|inconscient|inconsciente|inconscientes)\b/.test(q);
+  const cons = /\b(?:conscient|consciente|conscientes|inconscient|inconsciente|inconscientes|subconscient|subconsciente|subconscientes)\b/.test(q);
   if (!pers && !design && !cons) return null;
   // Le design dans son sens ordinaire (métier, graphisme) n'est pas le design de la carte.
   if (!pers && /\b(?:clients?|vendre|vends|vente|studio|graphique|web|site|metier|job|travail|marque|logo|produit|offre|facturer|prix)\b/.test(q)) return null;
-  const QUESTION = /\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|difference|differenc|definition|defini|definie|role|sert|pourquoi|comment|quelle|quel)\b/;
+  const QUESTION = /\b(?:c'est quoi|qu'est-ce|c est quoi|qu est ce|signifie|veut dire|explique|difference|differenc|definition|defini|definie|role|sert|pourquoi|comment|quelle|quel|design\s+humain)\b/;
   if (!(QUESTION.test(q) || q.trim().length <= 30)) return null;
   const ensemble = (pers && design) || cons;
   let s;
