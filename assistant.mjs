@@ -14,6 +14,7 @@ import { VARIABLES } from './variables.mjs';
 import { repondreCroix } from './croixes.mjs';
 import { repondreLigne } from './lignes.mjs';
 import { repondreLien } from './liens.mjs';
+import { repondreDeux } from './deux.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
@@ -358,6 +359,9 @@ export function repondre(texte, c) {
   // Une configuration d'une carte à deux (électromagnétique, compagnonnage, dominance, compromis) ou une notion de la carte du groupe (page liens.html).
   const rlien = repondreLien(tc);
   if (rlien) return { id: 'lien', question: 'Carte à deux et Penta', texte: rlien };
+  // La carte composite (carte à deux) : ce que deux cartes réunies dessinent.
+  const rdeux = repondreDeux(tc);
+  if (rdeux) return { id: 'composite', question: 'La carte à deux', texte: rdeux };
   // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
   const rsp = repondreSphere(tc, c);
   if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
