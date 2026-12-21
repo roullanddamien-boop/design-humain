@@ -62,6 +62,11 @@ export function repondreSphere(tc, c) {
     else s += ' Calcule ta carte en haut de cette page pour voir les tiennes.';
     return s;
   }
+  // La notion générale : « c'est quoi une sphère ? », « une sphère en design humain ».
+  const QUOI_SPHERE = "Une sphère est une des onze positions des clés génétiques : chacune associe une porte et une ligne de ta carte à un thème de vie, avec son ombre, son don et son siddhi. Elles se lisent en trois séquences : l'Activation (ce que tu es : Life's Work, Évolution, Rayonnement, But), la Vénus (ce qui t'attire : Attraction, IQ, EQ, SQ) et la Perle (ce que tu laisses : Vocation, Culture, Perle). Donne-moi le nom d'une sphère (« la Life's Work », « ma Vocation ») et je te donne la tienne.";
+  if (/\bspheres?\b/.test(q) && (DEMANDE.test(q) || /\bdesign\s+humain\b|\bcles?\s+genetiques?\b/.test(q) || q.trim().split(/\s+/).length <= 5)) {
+    return QUOI_SPHERE;
+  }
   // Une sphère précise.
   for (const [nom, rx] of NOMS_SPHERE) {
     if (!rx.test(q)) continue;
