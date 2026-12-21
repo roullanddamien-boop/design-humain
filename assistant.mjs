@@ -18,7 +18,6 @@ import { repondreDeux } from './deux.mjs';
 import { repondreCircuit } from './circuits.mjs';
 import { repondreGlossaire } from './glossaire.mjs';
 import { repondreOrigine } from './origine.mjs';
-import { repondreScience } from './science.mjs';
 import { repondreAura } from './aura.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
@@ -379,9 +378,6 @@ export function repondre(texte, c) {
   // D'où vient le design humain : son fondateur, sur quoi il s'appuie (avant la sphère, sans effet sur les autres routes).
   const rori = repondreOrigine(tc);
   if (rori) return { id: 'origine', question: "L'origine du design humain", texte: rori };
-  // Le sérieux scientifique : réponse franche, ni validation clinique ni promesse.
-  const rsci = repondreScience(tc);
-  if (rsci) return { id: 'science', question: 'Le sérieux scientifique', texte: rsci };
   // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
   const rsp = repondreSphere(tc, c);
   if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
