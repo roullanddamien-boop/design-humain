@@ -15,6 +15,7 @@ import { repondreCroix } from './croixes.mjs';
 import { repondreLigne } from './lignes.mjs';
 import { repondreLien } from './liens.mjs';
 import { repondreDeux } from './deux.mjs';
+import { repondreCircuit } from './circuits.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
@@ -362,6 +363,9 @@ export function repondre(texte, c) {
   // La carte composite (carte à deux) : ce que deux cartes réunies dessinent.
   const rdeux = repondreDeux(tc);
   if (rdeux) return { id: 'composite', question: 'La carte à deux', texte: rdeux };
+  // Les circuits : les familles de canaux (Connaissance, Centrage, Intégration, Ego, Défense, Logique, Abstrait).
+  const rcirc = repondreCircuit(tc, c);
+  if (rcirc) return { id: 'circuit', question: 'Les circuits', texte: rcirc };
   // Une sphère des clés génétiques (Life's Work, Vocation…) ou une séquence (Activation, Vénus, Perle).
   const rsp = repondreSphere(tc, c);
   if (rsp) return { id: 'sphere', question: 'Clés génétiques', texte: rsp };
