@@ -305,7 +305,7 @@ const NOMS_VARIABLE = [
   ['environnement', /\benvironnement\b/],
   ['perspective', /\bperspective\b/],
   ['motivation', /\bmotivation\b/],
-  ['sens', /\b(?:variable|valeur)\s+(?:du\s+|de\s+)?sens\b|\bmon\s+sens\b|\bton\s+sens\b/]
+  ['sens', /\b(?:variable|valeur)\s+(?:du\s+|de\s+)?sens\b|\bmon\s+sens\b|\bton\s+sens\b|\bc'est[- ]?quoi\s+(?:le\s+|ton\s+|mon\s+)?sens\b/]
 ];
 function repondreVariable(cle, c) {
   const x = VARIABLES[cle];
