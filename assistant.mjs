@@ -367,7 +367,7 @@ export function repondre(texte, c) {
   const rdeux = repondreDeux(tc);
   if (rdeux) return { id: 'composite', question: 'La carte à deux', texte: rdeux };
   // ROUTE_PENTA : toute question qui contient « penta » reçoit la réponse Penta (comment fonctionne, comment lire, en design humain…).
-  if (/\bpenta\b/.test(tc) && /\?|comment|lire|fonctionne|marche|quoi|c'?est|explique|definition|defini/.test(tc)) {
+  if (/\bpenta\b/.test(tc) && (/\?|comment|lire|fonctionne|marche|quoi|c'?est|explique|definition|defini/.test(tc) || /\bdesign\s+humain\b/.test(tc) || tc.trim().split(/\s+/).length <= 4)) {
     const rp = QUESTIONS.find(x => x.id === 'penta');
     if (rp) return { id: 'penta', question: rp.q, texte: rp.a(c) };
   }
