@@ -19,6 +19,7 @@ import { repondreCircuit } from './circuits.mjs';
 import { repondreGlossaire } from './glossaire.mjs';
 import { repondreOrigine } from './origine.mjs';
 import { repondreAura } from './aura.mjs';
+import { repondrePratique } from './pratique.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
@@ -377,6 +378,9 @@ export function repondre(texte, c) {
   // L'aura : ce que chaque type dégage, et celle du visiteur.
   const rau = repondreAura(tc, c);
   if (rau) return { id: 'aura', question: "L'aura", texte: rau };
+  // Les questions pratiques : acheter, télécharger, faire calculer sa carte, à quoi ça sert.
+  const rpr = repondrePratique(tc, c);
+  if (rpr) return { id: 'pratique', question: 'Question pratique', texte: rpr };
   // Le vocabulaire resté sans réponse : mandala, nœuds lunaires, l'assistant lui-même, comptes personnels.
   const rgl = repondreGlossaire(tc, c);
   if (rgl) return { id: 'glossaire', question: 'Vocabulaire', texte: rgl };
