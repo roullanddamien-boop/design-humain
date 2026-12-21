@@ -14,7 +14,7 @@ const CALCULER = /\b(?:calculer|calcule|calcules|faire)\s+(?:ma\s+carte|mon\s+th
 const QUOI_CALCULER = "Oui : le calculateur est en haut de cette page. Il demande un prénom, ta date de naissance, ton heure et ton lieu de naissance. Le calcul se fait entièrement dans ton navigateur : rien ne quitte ton appareil tant que tu ne laisses pas ton e-mail. Tu obtiens ta carte, tu peux la télécharger, et moi je réponds ensuite sur ta carte : type, autorité, profil, centres, canaux, portes. Si tu n'as pas ton heure exacte, demande-moi « Et si je ne connais pas mon heure de naissance ? ».";
 
 const UTILITE = /\b(?:ca|ca\s+te|ca\s+nous)?\s* sert\s+a\s+quoi\b|\ba\s+quoi\s+(?:ca\s+)?sert\b|\bca\s+m'?apporte\s+quoi\b|\bqu'?est[- ]ce\s+que\s+ca\s+m'?apporte\b|\ba\s+quoi\s+bon\b|\bpourquoi\s+faire\b|\bc'?est\s+a\s+quoi\s+ca\s+sert\b/;
-const OBJET_PRECIS = /\b(?:centre|canal|porte|profil|type|autorite|variable|croix|ligne|sacral|splenique|plexus|rate|mental|gorge|coeur)\b/;
+const OBJET_PRECIS = /\b(?:centre|canal|porte|profil|type|autorite|variable|croix|ligne|sacral|splenique|plexus|rate|mental|gorge|coeur|sphere|spheres|sequence|gene\s*keys?)\b/;
 const QUOI_UTILITE = "À connaître ton fonctionnement : ton type dit comment tu agis, ton autorité comment tu décides, ton profil comment tu apprends, tes centres ce qui est stable ou influençable, tes canaux ce que tu peux tenir sans effort, tes portes tes talents et tes points de vigilance. Concrètement, ça sert à arrêter de te forcer là où tu n'es pas fait, à dire non au bon moment et à choisir les bons clients et la bonne façon de travailler. Ça ne prédit pas l'avenir : c'est une carte de fonctionnement.";
 
 export function repondrePratique(tc, c) {
