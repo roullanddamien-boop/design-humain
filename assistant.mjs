@@ -18,6 +18,7 @@ import { repondreDeux } from './deux.mjs';
 import { repondreCircuit } from './circuits.mjs';
 import { repondreGlossaire } from './glossaire.mjs';
 import { repondreOrigine } from './origine.mjs';
+import { repondreAura } from './aura.mjs';
 import { repondreSphere } from './spheres.mjs';
 import { repondreEtat } from './etats.mjs';
 import { repondreIntro } from './intro.mjs';
@@ -368,6 +369,9 @@ export function repondre(texte, c) {
   // Les circuits : les familles de canaux (Connaissance, Centrage, Intégration, Ego, Défense, Logique, Abstrait).
   const rcirc = repondreCircuit(tc, c);
   if (rcirc) return { id: 'circuit', question: 'Les circuits', texte: rcirc };
+  // L'aura : ce que chaque type dégage, et celle du visiteur.
+  const rau = repondreAura(tc, c);
+  if (rau) return { id: 'aura', question: "L'aura", texte: rau };
   // Le vocabulaire resté sans réponse : mandala, nœuds lunaires, l'assistant lui-même, comptes personnels.
   const rgl = repondreGlossaire(tc, c);
   if (rgl) return { id: 'glossaire', question: 'Vocabulaire', texte: rgl };
