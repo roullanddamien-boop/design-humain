@@ -206,7 +206,7 @@ function repondreCanal(a, b, c) {
 
 // Un centre précis : « le sacré », « mon centre G », « la rate est-elle ouverte ? ».
 const NOMS_CENTRE = [
-  ['sacral', /\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacre\b/],
+  ['sacral', /\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacre\b|\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+sacral(?:e|es|aux)?\b|\bsacral\b/],
   ['sp', /\bplexus\b/],
   ['spleen', /\bspleen\b|\b(?:la|ma|ta|sa|mon|ton|son|du|au|une|centre)\s+rate\b/],
   ['heart', /\bego\b|\b(?:le|mon|ton|son|du|au|ce|cet|centre)\s+coeur\b/],
