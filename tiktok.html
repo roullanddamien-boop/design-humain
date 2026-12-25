@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autorisation TikTok</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0b1026;color:#f5e6c8;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  main{max-width:34rem;padding:2rem;text-align:center}
+  h1{font-size:1.4rem;color:#e8c873}
+  pre{background:#131a3a;border:1px solid #e8c873;border-radius:8px;padding:1rem;white-space:pre-wrap;word-break:break-all;font-size:.95rem}
+  .note{font-size:.9rem;opacity:.85}
+  button{background:#e8c873;color:#0b1026;border:0;border-radius:8px;padding:.6rem 1rem;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Autorisation TikTok</h1>
+  <p id="msg">Lecture de la réponse…</p>
+  <pre id="out"></pre>
+  <button id="copier" type="button">Copier le code</button>
+  <p class="note">Copiez ce code et renvoyez-le à Twin dans la conversation. Il se périme vite.</p>
+</main>
+<script>
+  var p = new URLSearchParams(location.search);
+  var code = p.get("code") || "";
+  var err = p.get("error") || "";
+  var out = document.getElementById("out");
+  var msg = document.getElementById("msg");
+  if (code) { out.textContent = code; msg.textContent = "Code reçu. Copiez-le et renvoyez-le à Twin."; }
+  else if (err) { out.textContent = err + (p.get("error_description") ? " : " + p.get("error_description") : ""); msg.textContent = "TikTok a refusé l'autorisation."; }
+  else { msg.textContent = "Aucun code dans l'adresse. Il faut ouvrir cette page depuis le lien envoyé par TikTok."; }
+  document.getElementById("copier").addEventListener("click", function(){ if (code) navigator.clipboard.writeText(code); });
+</script>
+</body>
+</html>
