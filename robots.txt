@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://design-humain.pages.dev/sitemap.xml
+Sitemap: https://hd.damienroulland.fr/sitemap.xml
