@@ -14,7 +14,7 @@ export const AUTORITES = {
     nom: 'L’autorité émotionnelle',
     pour: 'Toute personne dont le plexus solaire est défini.',
     temps: 'Sur une vague : des heures, des jours, parfois plus.',
-    comment: 'L’émotion monte et descend : la vérité n’est jamais au sommet ni au creux de la vague, mais dans la moyenne. Tu ne décides pas quand tu es excité, tu ne décides pas quand tu es abattu.',
+    comment: 'L’émotion monte et descend : la vérité n’est jamais au sommet ni au creux de la vague, mais dans la moyenne. Tu ne décides pas dans l'excitation, tu ne décides pas dans l'abattement.',
     quotidien: 'Tu as besoin de traverser au moins un cycle avant de trancher. Dire « je te réponds demain » protège ta décision et ta parole.',
     erreur: 'Prendre une décision au pic d’enthousiasme, ou sous le coup d’une contrariété, puis devoir revenir dessus. C’est l’autorité la plus lente, et la plus sûre quand on lui laisse le temps.',
     question: 'Est-ce que j’ai laissé la vague passer, ou est-ce que je décide au sommet ?'
