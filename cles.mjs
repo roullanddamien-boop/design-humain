@@ -36,7 +36,7 @@ export const CLES = {
 };
 
 export const SPHERES = [
-  ['Life\'s Work','Sun','personality','Activation','ce que tu es venu faire, donc ce que tu vends'],
+  ['Life\'s Work','Sun','personality','Activation','ce que tu es là pour faire, donc ce que tu vends'],
   ['Évolution','Earth','personality','Activation','ce que ça te coûte quand tu t\'en éloignes'],
   ['Rayonnement','Sun','design','Activation','ce que les gens ressentent avant que tu parles'],
   ['But','Earth','design','Activation','la raison qui tient dans le temps'],
