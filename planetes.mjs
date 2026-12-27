@@ -4,7 +4,7 @@ import { GATE_NAMES } from './transit.mjs';
 
 export const PLANETES = {
   Sun: {
-    nom: 'Soleil', regit: "l'élan de vie, ce que tu es venu montrer",
+    nom: 'Soleil', regit: "l'élan de vie, ce que tu es là pour montrer",
     effet: "Dans une porte, le Soleil la met au premier plan. C'est la partie de toi que les autres voient d'abord et que tu ne peux pas vraiment cacher.",
     conscient: "En conscient, il décrit ce que tu sais de toi et ce que tu montres : ta vitrine.",
     inconscient: "En inconscient, il décrit ce que les autres perçoivent de toi avant que tu le saches toi-même : ton rayonnement, l'effet que tu fais en entrant dans une pièce."
