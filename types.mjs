@@ -9,7 +9,7 @@ export const TYPES = {
     nonSoi: 'la frustration',
     reconnait: 'un moteur défini qui tourne quand la demande est là, et un sacré défini dans la très grande majorité des cas',
     travail: 'Les missions où la demande existe déjà : un besoin identifié, des clients qui attendent, une équipe qui manque de bras. Ce qui se teste avant de s’engager vaut mieux qu’un poste promis.',
-    erreur: 'Dire oui par politesse, puis s’épuiser. Ou l’inverse : se lancer seul sur une idée que personne n’a demandée.',
+    erreur: 'Dire oui par politesse, puis s’épuiser. Ou l’inverse : se lancer en solo sur une idée que personne n’a demandée.',
     question: 'Est-ce que ça me donne envie de répondre oui ?'
   },
   'generateur-manifesteur': {
@@ -30,7 +30,7 @@ export const TYPES = {
     signature: 'la paix',
     nonSoi: 'la colère',
     reconnait: 'un moteur relié à la gorge sans passer par le sacré : tu inities, tu ouvres la voie',
-    travail: 'Lancer, créer, ouvrir des marchés. La continuité demande des partenaires : un Manifesteur seul s’épuise à tout porter.',
+    travail: 'Lancer, créer, ouvrir des marchés. La continuité demande des partenaires : sans eux, un Manifesteur s’épuise à tout porter.',
     erreur: 'Agir sans informer. Les autres ne suivent pas par manque d’envie, mais parce qu’ils apprennent les choses après coup.',
     question: 'Qui a besoin de savoir avant que je commence ?'
   },
