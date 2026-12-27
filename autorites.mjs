@@ -14,7 +14,7 @@ export const AUTORITES = {
     nom: 'L’autorité émotionnelle',
     pour: 'Toute personne dont le plexus solaire est défini.',
     temps: 'Sur une vague : des heures, des jours, parfois plus.',
-    comment: 'L’émotion monte et descend : la vérité n’est jamais au sommet ni au creux de la vague, mais dans la moyenne. Tu ne décides pas dans l'excitation, tu ne décides pas dans l'abattement.',
+    comment: 'L’émotion monte et descend : la vérité n’est jamais au sommet ni au creux de la vague, mais dans la moyenne. Tu ne décides pas dans l’excitation, tu ne décides pas dans l’abattement.',
     quotidien: 'Tu as besoin de traverser au moins un cycle avant de trancher. Dire « je te réponds demain » protège ta décision et ta parole.',
     erreur: 'Prendre une décision au pic d’enthousiasme, ou sous le coup d’une contrariété, puis devoir revenir dessus. C’est l’autorité la plus lente, et la plus sûre quand on lui laisse le temps.',
     question: 'Est-ce que j’ai laissé la vague passer, ou est-ce que je décide au sommet ?'
@@ -60,7 +60,7 @@ export const AUTORITES = {
     pour: 'Les Réflecteurs.',
     temps: 'Un cycle lunaire complet, environ vingt-huit jours.',
     comment: 'Tu échantillonnes : chaque jour, ton regard change avec la Lune et avec les gens. La décision juste est celle qui reste stable après le cycle, pas celle qui paraît évidente le premier soir.',
-    quotidien: 'Tu ne peux pas décider vite, et ce n’est pas un défaut : c’est ta façon d’être sûre. Les grandes décisions se prennent sur un mois, les petites peuvent attendre.',
+    quotidien: 'Tu ne peux pas décider vite, et ce n’est pas un défaut : c’est ta façon de décider juste. Les grandes décisions se prennent sur un mois, les petites peuvent attendre.',
     erreur: 'Décider en une soirée pour sortir d’un inconfort, ou pour répondre à une pression. La déception arrive toujours quand on a court-circuité le cycle.',
     question: 'Est-ce que ça tient encore après un cycle, ou est-ce que c’était l’humeur du jour ?'
   }
