@@ -61,7 +61,7 @@ export const PLANETES = {
     nom: 'Saturne', regit: "la limite, la discipline, la maturité",
     effet: "Dans une porte, Saturne met à l'épreuve. Elle demande du temps, de la rigueur, et elle devient très solide quand on ne triche pas avec elle. C'est souvent une compétence qui se mérite.",
     conscient: "En conscient, c'est un domaine où tu acceptes de travailler et où tu tiens.",
-    inconscient: "En inconscient, c'est un domaine où tu te sens jugé, et où l'exigence vient des autres autant que de toi."
+    inconscient: "En inconscient, c'est un domaine où tu redoutes le jugement, et où l'exigence vient des autres autant que de toi."
   },
   Uranus: {
     nom: 'Uranus', regit: "la rupture, l'inattendu, la liberté",
