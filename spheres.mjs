@@ -11,7 +11,7 @@ export const SEQ_INTRO = {
 export const SPHERES_LISTE = { Activation: ["Life's Work", "Évolution", "Rayonnement", "But"], 'Vénus': ["Attraction", "IQ", "EQ", "SQ"], Perle: ["Vocation", "Culture", "Perle"] };
 
 export const SPHERES_DETAIL = {
-  "Life's Work": { seq: 'Activation', court: "ce que tu es venu faire, donc ce que tu vends" },
+  "Life's Work": { seq: 'Activation', court: "ce que tu es là pour faire, donc ce que tu vends" },
   "Évolution": { seq: 'Activation', court: "ce que ça te coûte quand tu t'en éloignes" },
   "Rayonnement": { seq: 'Activation', court: "ce que les gens ressentent avant que tu parles" },
   "But": { seq: 'Activation', court: "la raison qui tient dans le temps" },
