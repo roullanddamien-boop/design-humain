@@ -3,10 +3,10 @@
 import { svgCard } from './chart.mjs';
 
 const TYPES = {
- 'Générateur':['Répondre','la satisfaction','la frustration',"Tu es fait pour répondre, pas pour initier. Ton énergie se met en route quand quelque chose te répond, jamais sur commande."],
+ 'Générateur':['Répondre','la satisfaction','la frustration',"Tu es là pour répondre, pas pour initier. Ton énergie se met en route quand quelque chose te répond, jamais sur commande."],
  'Générateur Manifesteur':['Répondre puis informer','la satisfaction','la frustration',"Tu es un moteur avec une sortie directe. La réponse vient d'abord, l'information ensuite : c'est elle qui évite les résistances."],
- 'Projecteur':["Attendre l'invitation",'le succès',"l'amertume","Tu es fait pour guider, pas pour pousser. Ton énergie est précieuse et limitée : elle donne le meilleur quand elle est reconnue et invitée."],
- 'Manifesteur':['Informer','la paix','la colère',"Tu es fait pour agir, sans attendre. Ce qui change tout, ce n'est pas la permission, c'est l'information donnée avant d'agir."],
+ 'Projecteur':["Attendre l'invitation",'le succès',"l'amertume","Tu es là pour guider, pas pour pousser. Ton énergie est précieuse et limitée : elle donne le meilleur quand elle est reconnue et invitée."],
+ 'Manifesteur':['Informer','la paix','la colère',"Tu es là pour agir, sans attendre. Ce qui change tout, ce n'est pas la permission, c'est l'information donnée avant d'agir."],
  'Réflecteur':['Attendre un cycle lunaire','la surprise','la déception',"Tu reflètes ce qui t'entoure. Tes décisions ont besoin de temps, et ce temps est ta force, pas ton défaut."]
 };
 const AUT = {
