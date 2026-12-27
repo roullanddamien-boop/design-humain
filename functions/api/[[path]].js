@@ -100,7 +100,8 @@ export async function onRequest(context) {
       const heure = String(body.heure || '').trim();
       const lieu = String(body.lieu || '').trim().slice(0, 120);
       const tz = String(body.tz || 'Europe/Paris').trim();
-      const produit = body.produit === 'manuel' ? 'manuel' : 'guide';
+      if (body.produit === 'manuel') return json({ error: 'Le manuel business est retiré de la vente pour le moment.' }, 410);
+      const produit = 'guide';
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'E-mail invalide' }, 400);
       if (!nom || !date || !heure || !lieu) return json({ error: 'Nom, date, heure et lieu de naissance requis' }, 400);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'Date attendue au format AAAA-MM-JJ' }, 400);
@@ -171,7 +172,8 @@ export async function onRequest(context) {
       const det = (session && session.customer_details) || {};
       const mail = String(det.email || (session && session.customer_email) || '').trim().toLowerCase();
       const montant = Number((session && session.amount_total) || 0);
-      const produit = montant >= 7700 ? 'manuel' : 'guide';
+      if (montant >= 7700) return json({ received: true, commande: null, suspendu: 'manuel' });
+      const produit = 'guide';
       if (!session || !mail) return json({ received: true, commande: null });
       try {
         const ligne = await env.DB.prepare('SELECT id FROM commandes WHERE email = ? AND paid = 0 ORDER BY created_at DESC LIMIT 1').bind(mail).first();
