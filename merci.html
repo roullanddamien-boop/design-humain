@@ -48,7 +48,7 @@ footer a{color:#D8B65A;text-decoration:none;margin-right:16px}
     <h2>Ce qui se passe maintenant</h2>
     <ol>
       <li><b>Le paiement est confirmé</b> par Stripe, sur la page que tu viens de quitter.</li>
-      <li><b>Le pack est fabriqué</b> à partir de tes données : ta carte en image et en vectoriel, le livret de quatre pages, le document acheté — guide complet ou manuel business — et la fiche des données calculées.</li>
+      <li><b>Le pack est fabriqué</b> à partir de tes données : ta carte en image et en vectoriel, le livret de quatre pages, le document acheté — le guide complet — et la fiche des données calculées.</li>
       <li><b>Le pack part par e-mail</b> à l'adresse indiquée dans le formulaire. C'est cette adresse qui compte : si tu as payé avec une autre, écris-nous pour la corriger.</li>
     </ol>
     <p class="ligne">Rien n'est envoyé avant le paiement : les données servent uniquement à produire ton document.</p>
@@ -94,7 +94,7 @@ footer a{color:#D8B65A;text-decoration:none;margin-right:16px}
     'en-preparation': 'Payée, pack en préparation',
     'envoyee': 'Envoyée'
   };
-  var NOMS = { guide: 'Guide complet', manuel: 'Manuel business' };
+  var NOMS = { guide: 'Guide complet' };
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var a = mail.value.trim(), d = jour.value;
