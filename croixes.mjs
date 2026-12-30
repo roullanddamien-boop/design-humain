@@ -29,7 +29,7 @@ export const ANGLES = {
 };
 
 const INDEX = [];
-for (const [k, v] of Object.entries(CROIX_RA)) INDEX.push({ nom: "Croix " + v, angle: "RA", portes: k.split(',').join(' · ') });
+for (const [k, v] of Object.entries(CROIX_RA)) { const q = k.split(','); INDEX.push({ nom: "Croix " + v, angle: "RA", portes: q.slice(0,2).join(' · ') + ' | ' + q.slice(2).join(' · ') }); }
 for (const [k, v] of Object.entries(CROIX_LA)) INDEX.push({ nom: "Croix " + v, angle: "LA", portes: k.split(',').join(' · ') });
 for (const [k, v] of Object.entries(CROIX_JX)) INDEX.push({ nom: "Croix " + v, angle: "JX", portes: "porte " + k });
 for (const e of INDEX) e.complet = norm(e.nom).replace(/ /g, '');
@@ -47,9 +47,9 @@ function fiche(e) {
 
 function phraseAngle(cle) {
   const A = ANGLES[cle];
-  if (cle === 'RA') return "L'angle droit concerne les profils " + A.profils + ". Les 16 croix de l'angle droit : quatre portes, deux canaux. Ce sont les croix les plus fréquentes, celles qui travaillent la personne toute sa vie. " + A.donne;
+  if (cle === 'RA') return "L'angle droit concerne les profils " + A.profils + ". Les 64 variantes nommées de l'angle droit : seize thèmes, chacun décliné en variantes selon l'orientation des portes. Quatre portes, deux canaux. Ce sont les croix les plus fréquentes, celles qui travaillent la personne toute sa vie. " + A.donne;
   if (cle === 'JX') return "La juxtaposition concerne le seul profil 4/1. Les 64 croix de la juxtaposition : une seule porte suffit à la nommer. Le profil 4/1 est le seul concerné : l'axe est fixe, et il se remarque de l'extérieur plus que de l'intérieur. " + A.donne;
-  return "L'angle gauche concerne les profils " + A.profils + ". Les 32 croix de l'angle gauche : deux portes par croix, et chacune sert deux portes. Ces croix ne travaillent pas pour la personne : elles la traversent. " + A.donne;
+  return "L'angle gauche concerne les profils " + A.profils + ". Les 64 variantes nommées de l'angle gauche : trente-deux thèmes, chacun décliné en variantes. Deux portes par croix, et chacune sert deux portes. Ces croix ne travaillent pas pour la personne : elles la traversent. " + A.donne;
 }
 
 const DEFINITION = "Une croix d'incarnation relie le Soleil, la Terre et les deux nœuds. Quatre portes, deux paires. Le Soleil et la Terre de la naissance donnent le thème conscient : ce que tu es en train de faire. Le Nœud Nord et le Nœud Sud du design donnent le champ, souvent inconscient : ce que la vie te met sur le chemin sans que tu l'aies demandé. L'angle ne dépend que du profil : c'est lui qui décide si la croix est de l'angle droit, de la juxtaposition ou de l'angle gauche. Deux personnes avec les mêmes quatre portes mais des profils différents ne vivent donc pas la même croix.";
@@ -58,6 +58,11 @@ export function repondreCroix(tc, c) {
   const q = norm(tc);
   const qc = q.replace(/ /g, '');
   let trouves = INDEX.filter(e => qc.includes(e.complet));
+  if (trouves.length > 1) {
+    const max = Math.max(...trouves.map(e => e.complet.length));
+    const plusLongs = trouves.filter(e => e.complet.length === max);
+    if (plusLongs.length < trouves.length) trouves = plusLongs;
+  }
   const ditGauche = /\bangle\s+gauche\b/.test(q);
   const ditJuxta = /\bjuxtaposition\b/.test(q);
   if (trouves.length > 1 && (ditGauche || ditJuxta)) trouves = trouves.filter(e => ditGauche ? e.angle === 'LA' : e.angle === 'JX');
@@ -69,6 +74,11 @@ export function repondreCroix(tc, c) {
     return s;
   }
   if (trouves.length > 1 && new Set(trouves.map(e => e.nom)).size === 1) {
+    const memesAngles = new Set(trouves.map(e => e.angle)).size === 1;
+    if (memesAngles) {
+      const A = ANGLES[trouves[0].angle];
+      return "« " + trouves[0].nom + " » désigne " + trouves.length + " croix différentes (" + A.nom + ") : " + trouves.map(e => e.portes).join(" ou ") + ". Précise les portes pour que je détaille celle que tu veux.";
+    }
     let s = "« " + trouves[0].nom + " » désigne deux croix différentes : " + trouves.map(e => {
       const A = ANGLES[e.angle];
       const lab = e.angle === 'LA' ? "angle gauche" : e.angle === 'JX' ? "juxtaposition" : "angle droit";
@@ -79,7 +89,7 @@ export function repondreCroix(tc, c) {
   if (/\bangle\s+droit\b/.test(q)) return phraseAngle('RA');
   if (ditJuxta) return phraseAngle('JX');
   if (ditGauche) return phraseAngle('LA');
-  if (/\bcombien\b/.test(q) && /\bcroix\b/.test(q)) return "Soixante-quatre portes, trois angles : cela fait cent quatre-vingt-douze croix possibles. Seize croix d'angle droit, soixante-quatre de la juxtaposition, trente-deux de l'angle gauche.";
+  if (/\bcombien\b/.test(q) && /\bcroix\b/.test(q)) return "Soixante-quatre portes, trois angles : cela fait cent quatre-vingt-douze croix possibles. Seize thèmes d'angle droit (64 variantes), soixante-quatre croix de juxtaposition, trente-deux thèmes d'angle gauche (64 variantes).";
   const possessif = /\b(?:ma|mon|mes|ta|ton|tes|sa|son|ses)\b/.test(q);
   if (/\bcroix\b/.test(q) && !possessif && (/\b(?:une|cette)\s+croix\b/.test(q) || /\bcroix\s+d'incarnation\b/.test(q))) return DEFINITION;
   return null;
